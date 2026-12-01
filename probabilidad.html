@@ -1,0 +1,1412 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repaso de probabilidad</title>
+<style>
+/* Layout: una columna central de 880px; cabecera con pestañas; tarjetas solo para ejemplos y ejercicios. Mismo sistema que el índice "Apuntes de Jaime". */
+:root{
+  --bg:#F1F4F9; --surface:#FFFFFF; --surface-2:#E8EDF5; --ink:#141B26; --muted:#4F5B6E; --line:#CFD7E3;
+  --accent:#2350C4; --accent-ink:#FFFFFF; --accent-soft:#E1E9FB;
+  --ok:#1B7343; --ok-soft:#DCF1E4; --bad:#AE2A20; --bad-soft:#FBE2DF; --hint:#7A5200; --hint-soft:#FFEFC7;
+  --mat:#2350C4; --fyq:#0D7A75; --len:#8A3772;
+  --ball-1:#D13A30; --ball-2:#2A5ED4; --ball-3:#2E8A46;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-math:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F131A; --surface:#181F2A; --surface-2:#212A37; --ink:#E7ECF3; --muted:#A4AEBE; --line:#2E3847;
+  --accent:#8EAEFF; --accent-ink:#0F131A; --accent-soft:#1E2A45;
+  --ok:#72D29C; --ok-soft:#14301F; --bad:#FF8F84; --bad-soft:#3A1A17; --hint:#F4C45A; --hint-soft:#33290F;
+  --mat:#8EAEFF; --fyq:#5BD0C9; --len:#E79BD0;
+  --ball-1:#F0675D; --ball-2:#6E95F5; --ball-3:#5CC27A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F131A; --surface:#181F2A; --surface-2:#212A37; --ink:#E7ECF3; --muted:#A4AEBE; --line:#2E3847;
+  --accent:#8EAEFF; --accent-ink:#0F131A; --accent-soft:#1E2A45;
+  --ok:#72D29C; --ok-soft:#14301F; --bad:#FF8F84; --bad-soft:#3A1A17; --hint:#F4C45A; --hint-soft:#33290F;
+  --mat:#8EAEFF; --fyq:#5BD0C9; --len:#E79BD0;
+  --ball-1:#F0675D; --ball-2:#6E95F5; --ball-3:#5CC27A; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.55;margin:0}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:1.75rem;font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.35rem;font-weight:750;margin-top:8px}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+a{color:var(--accent)}
+.small{font-size:.9rem;color:var(--muted)}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mat)}
+.top{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.crumb{font-size:.95rem}
+.crumb a{text-decoration:none;font-weight:600}
+.crumb a:hover{text-decoration:underline}
+.note{background:var(--surface-2);border-radius:var(--r);padding:10px 14px;font-size:.92rem;color:var(--muted)}
+
+/* Pestañas */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin:18px 0 22px}
+.tab{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;padding:12px 16px;min-height:48px;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;border-radius:8px 8px 0 0}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab:hover{background:var(--surface-2)}
+.panel{display:flex;flex-direction:column;gap:22px}
+
+/* Botones */
+.btn{appearance:none;font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer;line-height:1.2}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{border-color:var(--line);color:var(--ink)}
+.btn.hint{border-color:var(--hint);color:var(--hint);background:var(--hint-soft)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:hover:not(:disabled){filter:brightness(1.05)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* Tarjetas */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+.formula{font-family:var(--font-math);font-size:1.2rem;background:var(--accent-soft);border-radius:10px;padding:12px 16px;overflow-x:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{appearance:none;font:inherit;font-size:.92rem;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+sub,sup{font-size:.7em;line-height:0}
+.flow-path{display:flex;gap:6px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.flow-q{font-size:1.15rem;font-weight:700}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choice{appearance:none;font:inherit;font-weight:600;min-height:48px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-align:left}
+.choice:hover{border-color:var(--accent)}
+.choice.picked-bad{border-color:var(--bad);background:var(--bad-soft)}
+ul.clean{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+
+/* Matemáticas */
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;margin:0 .12em;font-family:var(--font-math)}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em .05em}
+.fr>span:last-child{padding:.05em .2em 0}
+.ov{text-decoration:overline;text-decoration-thickness:2px}
+
+/* Ejemplo resuelto */
+.worked ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:10px}
+.worked li[hidden]{display:none}
+.worked li{padding-left:4px}
+
+/* Manipulable de sucesos */
+.faces{display:flex;gap:8px;flex-wrap:wrap}
+.face{appearance:none;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;width:56px;height:56px;padding:4px;cursor:pointer}
+.face[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.face svg{width:100%;height:100%}
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.ev{background:var(--surface-2);border-radius:10px;padding:10px 12px;min-width:0}
+.ev b{font-family:var(--font-math)}
+
+/* Dados y bolas */
+.dice-row{display:flex;gap:6px;flex-wrap:wrap}
+.die{width:42px;height:42px}
+.die rect{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.die circle{fill:var(--ink)}
+.balls{display:flex;gap:4px;flex-wrap:wrap;max-width:100%}
+.c1{fill:var(--ball-1)} .c2{fill:var(--ball-2)} .c3{fill:var(--ball-3)}
+
+/* Árbol */
+.tree{width:100%;max-width:460px;height:auto}
+.t-line{stroke:var(--muted);stroke-width:2;fill:none}
+.t-hl{stroke:var(--accent);stroke-width:4}
+.t-node{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.t-txt{fill:var(--ink);font:600 15px var(--font)}
+.t-fr{fill:var(--accent);font:600 14px var(--font-math)}
+.t-frl{stroke:var(--accent);stroke-width:1.5}
+.t-leaf{fill:var(--muted);font:600 14px var(--font)}
+
+/* Tablas */
+.tscroll{overflow-x:auto;max-width:100%}
+table.ct{border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:320px}
+table.ct th,table.ct td{border:1px solid var(--line);padding:8px 12px;text-align:center}
+table.ct th{background:var(--surface-2);font-weight:700}
+table.ct td.tot,table.ct th.tot{font-weight:800}
+table.ct td.hl{background:var(--accent-soft);color:var(--accent);font-weight:800}
+table.ct{margin:8px 0}
+table.sum6{min-width:0}
+table.sum6 td,table.sum6 th{padding:5px 8px}
+
+/* Ejercicios */
+.prob-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.92rem;color:var(--muted);font-weight:600}
+.bar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.cat-name{font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mat)}
+.prob-text{font-size:1.12rem}
+.visual{display:flex;flex-direction:column;gap:8px;min-width:0}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:st}
+ol.steps>li{counter-increment:st;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+ol.steps>li .q::before{content:"Paso " counter(st) ". ";font-weight:800;color:var(--muted)}
+ol.steps>li.done{background:var(--surface-2);border-color:transparent}
+ol.steps>li.locked{opacity:.5}
+.ans-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ans{font:inherit;font-size:1.15rem;min-height:52px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:12em;max-width:100%}
+.ans:focus{border-color:var(--accent);outline:none}
+.key{appearance:none;font:inherit;font-size:1.2rem;font-weight:800;min-width:48px;min-height:52px;border:2px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);cursor:pointer}
+.fb{border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.fb:empty{display:none}
+.fb.ok{background:var(--ok-soft);color:var(--ink);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--ink);border-left:5px solid var(--bad)}
+.fb.info{background:var(--surface-2)}
+.fb .tag{font-weight:800}
+.fb.ok .tag{color:var(--ok)} .fb.bad .tag{color:var(--bad)}
+.given{font-weight:700}
+.hints{display:flex;flex-direction:column;gap:8px}
+.hintbox{background:var(--hint-soft);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.hintbox .tag{font-weight:800;color:var(--hint)}
+.endbox{border-top:2px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:12px}
+.result{font-weight:800;font-size:1.1rem}
+.result.r-primera{color:var(--ok)} .result.r-ayuda{color:var(--hint)} .result.r-no{color:var(--bad)}
+
+/* Inicio de práctica y resumen */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.mode{appearance:none;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:96px}
+.mode:hover{border-color:var(--accent)}
+.mode.main{border-color:var(--accent);background:var(--accent-soft)}
+.mode strong{font-size:1.08rem}
+.mode span{color:var(--muted);font-size:.95rem}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface-2);border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.8rem;font-variant-numeric:tabular-nums}
+.stat.s-ok b{color:var(--ok)} .stat.s-h b{color:var(--hint)} .stat.s-no b{color:var(--bad)}
+table.res{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.95rem}
+table.res th,table.res td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+table.res td.n,table.res th.n{text-align:center}
+
+/* Simulador */
+.sim-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.9rem;font-weight:700;color:var(--muted)}
+select{font:inherit;min-height:48px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);max-width:100%}
+.chart{width:100%;height:auto;display:block}
+.ax{stroke:var(--line);stroke-width:1}
+.axl{fill:var(--muted);font:13px var(--font)}
+.freq{stroke:var(--accent);stroke-width:2.5;fill:none}
+.theo{stroke:var(--ok);stroke-width:2;stroke-dasharray:6 5}
+.theol{fill:var(--ok);font:600 13px var(--font)}
+.hbar{fill:var(--accent);opacity:.75}
+.hdot{fill:var(--ok)}
+.sim-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.check{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px}
+
+@media (max-width:520px){
+  body{font-size:17px}
+  h1{font-size:1.5rem}
+  .card{padding:16px}
+  .tab{padding:10px 12px}
+  .stats{gap:6px}
+  .stat b{font-size:1.5rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Combinatoria: casillas y fichas de fórmulas */
+.slots-ex{display:flex;flex-direction:column;gap:8px}
+.slots{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.slot{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;padding:6px 8px;border:2px solid var(--accent);border-radius:10px;background:var(--surface)}
+.slot b{font-size:1.4rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.slot small{font-size:.8rem;color:var(--muted)}
+.slots .op{font-size:1.3rem;font-weight:700;color:var(--muted)}
+.slots .res{font-size:1.4rem;font-weight:800}
+.combo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.combo{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.combo h4{margin:0;font-size:1.05rem}
+.combo .when{font-weight:700;color:var(--accent)}
+.combo .formula{font-size:1.05rem}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <p class="crumb" id="crumb" hidden><a id="indexLink" href="#">← Apuntes de Jaime</a></p>
+    <p class="eyebrow">Matemáticas · 4º ESO</p>
+    <h1>Probabilidad</h1>
+    <p>Entiende la idea, compruébala con el simulador y practica con ejercicios que cambian cada vez.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab" role="tab" id="tab-aprende" aria-controls="aprende" aria-selected="true">Aprende</button>
+    <button class="tab" role="tab" id="tab-experimenta" aria-controls="experimenta" aria-selected="false">Experimenta</button>
+    <button class="tab" role="tab" id="tab-practica" aria-controls="practica" aria-selected="false">Practica</button>
+  </nav>
+
+  <!-- ================= APRENDE ================= -->
+  <main>
+  <section class="panel" id="aprende" role="tabpanel" aria-labelledby="tab-aprende">
+    <div class="chips" aria-label="Apartados">
+      <button class="chip" data-go="t-combinatoria">Combinatoria</button>
+      <button class="chip" data-go="t-conceptos">Sucesos</button>
+      <button class="chip" data-go="t-laplace">Regla de Laplace</button>
+      <button class="chip" data-go="t-propiedades">Contrario y unión</button>
+      <button class="chip" data-go="t-compuestos">Árboles</button>
+      <button class="chip" data-go="t-condicionada">Tablas y condicionada</button>
+      <button class="chip" data-go="t-total">Probabilidad total</button>
+    </div>
+
+    <div class="section" id="t-combinatoria">
+      <h2>Técnicas de recuento: combinatoria</h2>
+      <p>En probabilidad hay que contar casos: cuántos son favorables y cuántos son posibles. Cuando son pocos, los escribes todos. Cuando son muchos, la combinatoria te da el número sin tener que hacer la lista.</p>
+
+      <h3>1. La idea de base: multiplicar</h3>
+      <p>Tienes 2 camisetas (roja y azul) y 3 pantalones (vaquero, negro y chándal). ¿De cuántas formas te puedes vestir? Por cada camiseta tienes 3 pantalones, así que son 2 · 3 = 6 formas. Míralas todas:</p>
+      <div class="tscroll"><table class="ct">
+        <tr><th></th><th>Vaquero</th><th>Negro</th><th>Chándal</th></tr>
+        <tr><th>Roja</th><td>roja + vaquero</td><td>roja + negro</td><td>roja + chándal</td></tr>
+        <tr><th>Azul</th><td>azul + vaquero</td><td>azul + negro</td><td>azul + chándal</td></tr>
+      </table></div>
+      <p>Este es el <strong>principio de multiplicación</strong>: si haces varias elecciones seguidas, multiplicas las opciones que tienes en cada una. Todo lo demás sale de aquí.</p>
+
+      <h3>2. El truco de las casillas</h3>
+      <p>Dibuja una casilla por cada hueco que tienes que rellenar. Dentro de cada casilla escribe cuántas opciones te quedan en ese momento. Luego multiplica.</p>
+      <div class="slots-ex">
+        <p><strong>Candado de 3 ruedas</strong> con las cifras del 0 al 9. Cada rueda puede tener cualquier cifra, aunque se repita (007 vale):</p>
+        <div class="slots" aria-label="10 por 10 por 10 igual a 1000"><span class="slot"><b>10</b><small>1.ª rueda</small></span><span class="op">·</span><span class="slot"><b>10</b><small>2.ª rueda</small></span><span class="op">·</span><span class="slot"><b>10</b><small>3.ª rueda</small></span><span class="op">=</span><span class="res">1000</span></div>
+      </div>
+      <div class="slots-ex">
+        <p><strong>Podio de una carrera</strong> con 8 corredores. Quien gana el oro ya no puede ganar la plata, así que en cada casilla queda uno menos:</p>
+        <div class="slots" aria-label="8 por 7 por 6 igual a 336"><span class="slot"><b>8</b><small>oro</small></span><span class="op">·</span><span class="slot"><b>7</b><small>plata</small></span><span class="op">·</span><span class="slot"><b>6</b><small>bronce</small></span><span class="op">=</span><span class="res">336</span></div>
+      </div>
+
+      <h3>3. Las tres preguntas</h3>
+      <p>Antes de elegir fórmula, hazte estas preguntas sobre tu problema:</p>
+      <ul class="clean">
+        <li><strong>¿Importa el orden?</strong> Cambia de sitio dos elementos. Si sale algo distinto (otro número, otro podio), el orden importa. Si sale lo mismo (el mismo grupo de amigos), no importa.</li>
+        <li><strong>¿Entran todos los elementos o solo unos cuantos?</strong> Ordenar 5 libros usa los 5. Elegir 3 de 8 corredores usa solo 3.</li>
+        <li><strong>¿Se puede repetir?</strong> En una clave, la misma cifra puede salir dos veces. En un podio, una persona no puede estar en dos puestos.</li>
+      </ul>
+      <p>Con m elementos disponibles, tomados de n en n, cada respuesta te lleva a una fórmula:</p>
+
+      <div class="combo-grid">
+        <div class="combo">
+          <h4>Variaciones con repetición</h4>
+          <p class="when">Importa el orden y se puede repetir.</p>
+          <div class="formula">VR<sub>m,n</sub> = m<sup>n</sup></div>
+          <p>En cada una de las n casillas tienes las m opciones, porque repetir está permitido. Es el candado: VR<sub>10,3</sub> = 10<sup>3</sup> = 1000.</p>
+        </div>
+        <div class="combo">
+          <h4>Variaciones (sin repetición)</h4>
+          <p class="when">Importa el orden, no se repite y eliges n de los m.</p>
+          <div class="formula">V<sub>m,n</sub> = m · (m − 1) · … (n factores)</div>
+          <p>Empiezas en m y vas restando 1 en cada casilla hasta tener n números. Es el podio: V<sub>8,3</sub> = 8 · 7 · 6 = 336.</p>
+        </div>
+        <div class="combo">
+          <h4>Permutaciones</h4>
+          <p class="when">Importa el orden y entran todos.</p>
+          <div class="formula">P<sub>n</sub> = n!</div>
+          <p>Es una variación en la que usas todos los elementos. Ordenar 4 libros en una balda: P<sub>4</sub> = 4 · 3 · 2 · 1 = 24.</p>
+        </div>
+        <div class="combo">
+          <h4>Permutaciones con repetición</h4>
+          <p class="when">Entran todos, pero algunos son iguales.</p>
+          <div class="formula">Pr<sub>n</sub><sup>a,b,…</sup> = <span class="fr"><span>n!</span><span>a! · b! · …</span></span></div>
+          <p>Palabras con las letras de ANA. Si las dos A fueran distintas habría 3! = 6, pero al cambiar una A por la otra la palabra no cambia, así que cada una está contada 2! = 2 veces: <span class="fr"><span>6</span><span>2</span></span> = 3. Son ANA, AAN y NAA.</p>
+        </div>
+        <div class="combo">
+          <h4>Combinaciones</h4>
+          <p class="when">No importa el orden: eliges un grupo.</p>
+          <div class="formula">C<sub>m,n</sub> = <span class="fr"><span>m!</span><span>n! · (m − n)!</span></span></div>
+          <p>Eliges 2 de tus 4 amigos (Ana, Bea, Carlos y Dani) para ir al cine. Con casillas saldría 4 · 3 = 12, pero «Ana y Bea» es el mismo plan que «Bea y Ana»: cada pareja está contada 2 veces. Quedan <span class="fr"><span>12</span><span>2</span></span> = 6: AB, AC, AD, BC, BD y CD. Con la fórmula, C<sub>4,2</sub> = <span class="fr"><span>24</span><span>2 · 2</span></span> = 6.</p>
+        </div>
+      </div>
+
+      <p><strong>¿Qué es n!?</strong> Se lee «n factorial» y es multiplicar desde n hasta 1: 5! = 5 · 4 · 3 · 2 · 1 = 120. Por convenio, 0! = 1 y 1! = 1.</p>
+
+      <div class="card">
+        <h3>Errores que se cometen mucho</h3>
+        <ul class="clean">
+          <li>Usar combinaciones cuando el orden sí importa. En claves, números de varias cifras, podios o cargos distintos (presidente y secretario) el orden importa.</li>
+          <li>En las variaciones sin repetición, poner m<sup>n</sup>. Si no se puede repetir, en cada casilla hay una opción menos.</li>
+          <li>En V<sub>m,n</sub>, poner más factores de la cuenta. Hay exactamente n: en V<sub>10,3</sub> = 10 · 9 · 8 paras en el 8.</li>
+        </ul>
+      </div>
+
+      <div class="card" id="flow">
+        <h3>Pruébalo: ¿qué fórmula uso?</h3>
+        <p class="small">Contesta las preguntas pensando en tu problema. El orden de las preguntas puede no ser el mismo que en tus apuntes, pero lleva al mismo sitio.</p>
+        <div class="flow-path" id="flowPath"></div>
+        <div id="flowBox"></div>
+      </div>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto</h3>
+        <p>Con las cifras 1, 2, 3, 4 y 5, ¿cuántos números de tres cifras distintas puedes formar? ¿Y si las cifras se pueden repetir? ¿Y cuántos grupos de tres cifras distintas hay si no importa el orden?</p>
+        <ol>
+          <li><strong>Cifras distintas:</strong> importa el orden (123 no es 321), no entran todas las cifras y no se repiten. Son variaciones: V<sub>5,3</sub> = 5 · 4 · 3 = 60.</li>
+          <li><strong>Pudiendo repetir:</strong> ahora 112 o 555 también valen. Variaciones con repetición: VR<sub>5,3</sub> = 5<sup>3</sup> = 125.</li>
+          <li><strong>Sin importar el orden:</strong> {1, 2, 3} es el mismo grupo que {3, 2, 1}. Combinaciones: C<sub>5,3</sub> = <span class="fr"><span>5!</span><span>3! · 2!</span></span> = <span class="fr"><span>120</span><span>6 · 2</span></span> = 10.</li>
+          <li><strong>Comprobación:</strong> cada grupo de 3 cifras se puede ordenar de P<sub>3</sub> = 3! = 6 formas, y 10 · 6 = 60, que coincide con el primer resultado.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+    </div>
+
+    <div class="section" id="t-conceptos">
+      <h2>Experimentos aleatorios y sucesos</h2>
+      <p>Un <strong>experimento aleatorio</strong> es aquel cuyo resultado no puedes predecir aunque lo repitas en las mismas condiciones: lanzar un dado, sacar una carta. El <strong>espacio muestral</strong> E es el conjunto de todos los resultados posibles. Un <strong>suceso</strong> es cualquier subconjunto de E.</p>
+      <div class="card">
+        <h3>Pruébalo: forma tus propios sucesos con un dado</h3>
+        <p class="small">Toca las caras para elegir qué resultados forman el suceso A y cuáles el suceso B. Debajo verás cómo cambian la unión, la intersección y el contrario.</p>
+        <div class="field"><label id="lblA">Suceso A</label><div class="faces" id="facesA" role="group" aria-labelledby="lblA"></div></div>
+        <div class="field"><label id="lblB">Suceso B</label><div class="faces" id="facesB" role="group" aria-labelledby="lblB"></div></div>
+        <div class="ev-grid" id="evOut" aria-live="polite"></div>
+      </div>
+      <ul class="clean">
+        <li><strong>Suceso seguro</strong>: ocurre siempre (es el propio E). Su probabilidad es 1.</li>
+        <li><strong>Suceso imposible</strong>: no ocurre nunca (∅). Su probabilidad es 0.</li>
+        <li><strong>Contrario</strong> de A, que se escribe <span class="m"><span class="ov">A</span></span>: ocurre cuando no ocurre A.</li>
+        <li><strong>Unión</strong> <span class="m">A ∪ B</span>: ocurre A, o B, o los dos. <strong>Intersección</strong> <span class="m">A ∩ B</span>: ocurren A y B a la vez.</li>
+        <li>A y B son <strong>incompatibles</strong> si no pueden ocurrir a la vez: <span class="m">A ∩ B = ∅</span>.</li>
+      </ul>
+    </div>
+
+    <div class="section" id="t-laplace">
+      <h2>Regla de Laplace</h2>
+      <p>Si todos los resultados del experimento tienen la misma probabilidad (son <strong>equiprobables</strong>):</p>
+      <div class="formula">P(A) = <span class="fr"><span>número de casos favorables</span><span>número de casos posibles</span></span></div>
+      <p>La probabilidad siempre está entre 0 y 1. Puedes darla como fracción, decimal o porcentaje: <span class="m">3/4 = 0,75 = 75 %</span>.</p>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto</h3>
+        <p>En una urna hay 5 bolas rojas, 3 azules y 2 verdes. Sacamos una al azar. ¿Cuál es la probabilidad de que <strong>no sea azul</strong>?</p>
+        <ol>
+          <li><strong>Casos posibles:</strong> todas las bolas, 5 + 3 + 2 = 10.</li>
+          <li><strong>Casos favorables:</strong> las que no son azules, es decir, rojas y verdes: 5 + 2 = 7.</li>
+          <li><strong>Regla de Laplace:</strong> P(no azul) = <span class="fr"><span>7</span><span>10</span></span> = 0,7.</li>
+          <li><strong>Comprobación con el contrario:</strong> P(azul) = <span class="fr"><span>3</span><span>10</span></span>, así que P(no azul) = 1 − <span class="fr"><span>3</span><span>10</span></span> = <span class="fr"><span>7</span><span>10</span></span>. Coincide.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+      <p class="small">Cuidado: con dos dados, las sumas de 2 a 12 <strong>no</strong> son equiprobables. Para aplicar Laplace hay que contar los 36 pares (dado 1, dado 2).</p>
+    </div>
+
+    <div class="section" id="t-propiedades">
+      <h2>Suceso contrario y unión de sucesos</h2>
+      <div class="formula">P(<span class="ov">A</span>) = 1 − P(A)</div>
+      <div class="formula">P(A ∪ B) = P(A) + P(B) − P(A ∩ B)</div>
+      <p>Se resta la intersección porque, al sumar P(A) y P(B), los resultados que están en los dos sucesos se cuentan dos veces. Si A y B son incompatibles, P(A ∩ B) = 0 y basta con sumar.</p>
+      <p><strong>Diferencia de sucesos:</strong> A − B ocurre cuando ocurre A y no ocurre B.</p>
+      <div class="formula">P(A − B) = P(A ∩ <span class="ov">B</span>) = P(A) − P(A ∩ B)</div>
+      <p><strong>Leyes de De Morgan:</strong> sirven para «ni A ni B» y para «no las dos a la vez».</p>
+      <div class="formula"><span class="ov">A</span> ∩ <span class="ov">B</span> = <span class="ov">A ∪ B</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="ov">A</span> ∪ <span class="ov">B</span> = <span class="ov">A ∩ B</span></div>
+      <p>Por ejemplo, P(ni A ni B) = P(<span class="ov">A</span> ∩ <span class="ov">B</span>) = 1 − P(A ∪ B).</p>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto</h3>
+        <p>Lanzamos un dado. A = «sacar par», B = «sacar más de 3». ¿Cuánto vale P(A ∪ B)?</p>
+        <ol>
+          <li>A = {2, 4, 6}, así que P(A) = <span class="fr"><span>3</span><span>6</span></span>. B = {4, 5, 6}, así que P(B) = <span class="fr"><span>3</span><span>6</span></span>.</li>
+          <li>A ∩ B = {4, 6}, así que P(A ∩ B) = <span class="fr"><span>2</span><span>6</span></span>.</li>
+          <li>P(A ∪ B) = <span class="fr"><span>3</span><span>6</span></span> + <span class="fr"><span>3</span><span>6</span></span> − <span class="fr"><span>2</span><span>6</span></span> = <span class="fr"><span>4</span><span>6</span></span> = <span class="fr"><span>2</span><span>3</span></span>.</li>
+          <li><strong>Comprobación:</strong> A ∪ B = {2, 4, 5, 6} tiene 4 casos de 6. Coincide.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+    </div>
+
+    <div class="section" id="t-compuestos">
+      <h2>Experimentos compuestos: diagramas de árbol</h2>
+      <p>Cuando el experimento tiene varias etapas (sacar dos bolas, lanzar tres monedas), dibuja un árbol. Dos reglas:</p>
+      <ul class="clean">
+        <li>Por un mismo camino, las probabilidades <strong>se multiplican</strong>.</li>
+        <li>Si el suceso se puede conseguir por varios caminos, los resultados de cada camino <strong>se suman</strong>.</li>
+        <li>Las ramas que salen de un mismo nudo suman 1.</li>
+      </ul>
+      <p><strong>Con reemplazamiento</strong> la bola se devuelve y la urna no cambia. <strong>Sin reemplazamiento</strong> queda una bola menos, y eso cambia las probabilidades de la segunda extracción.</p>
+      <p>Dos sucesos son <strong>independientes</strong> si que ocurra uno no cambia la probabilidad del otro. Entonces P(A ∩ B) = P(A) · P(B). Para «al menos uno» suele ser más fácil usar el contrario: P(al menos uno) = 1 − P(ninguno).</p>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto</h3>
+        <p>Una urna tiene 4 bolas rojas (R) y 2 azules (A). Sacamos dos bolas <strong>sin reemplazamiento</strong>. ¿Cuál es la probabilidad de sacar <strong>una de cada color</strong>?</p>
+        <ol>
+          <li><strong>Primera extracción:</strong> P(R) = <span class="fr"><span>4</span><span>6</span></span> y P(A) = <span class="fr"><span>2</span><span>6</span></span>.</li>
+          <li><strong>Segunda extracción:</strong> si salió roja, quedan 3 rojas y 2 azules (5 bolas). Si salió azul, quedan 4 rojas y 1 azul.<div id="exTree"></div></li>
+          <li><strong>Caminos que sirven:</strong> RA y AR. P(RA) = <span class="fr"><span>4</span><span>6</span></span> · <span class="fr"><span>2</span><span>5</span></span> = <span class="fr"><span>8</span><span>30</span></span> y P(AR) = <span class="fr"><span>2</span><span>6</span></span> · <span class="fr"><span>4</span><span>5</span></span> = <span class="fr"><span>8</span><span>30</span></span>.</li>
+          <li><strong>Sumamos los caminos:</strong> <span class="fr"><span>8</span><span>30</span></span> + <span class="fr"><span>8</span><span>30</span></span> = <span class="fr"><span>16</span><span>30</span></span> = <span class="fr"><span>8</span><span>15</span></span> ≈ 0,533.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+    </div>
+
+    <div class="section" id="t-condicionada">
+      <h2>Tablas de contingencia y probabilidad condicionada</h2>
+      <p>La probabilidad de A <strong>sabiendo que</strong> ha ocurrido B se escribe P(A/B) (en algunos libros, P(A|B)). Al saber que ha ocurrido B, los casos posibles ya no son todos: solo cuentan los de B.</p>
+      <div class="formula">P(A/B) = <span class="fr"><span>P(A ∩ B)</span><span>P(B)</span></span></div>
+      <p>A y B son <strong>independientes</strong> si saber que ha ocurrido uno no cambia la probabilidad del otro. Para comprobarlo basta con una de estas igualdades:</p>
+      <div class="formula">P(A/B) = P(A)&nbsp;&nbsp;&nbsp;o&nbsp;&nbsp;&nbsp;P(A ∩ B) = P(A) · P(B)</div>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto</h3>
+        <p>En un grupo de 50 alumnos de 4º se pregunta si practican deporte:</p>
+        <div class="tscroll"><table class="ct">
+          <tr><th></th><th>Deporte</th><th>No deporte</th><th class="tot">Total</th></tr>
+          <tr><th>Chicas</th><td>18</td><td>12</td><td class="tot">30</td></tr>
+          <tr><th>Chicos</th><td>15</td><td>5</td><td class="tot">20</td></tr>
+          <tr><th class="tot">Total</th><td class="tot">33</td><td class="tot">17</td><td class="tot">50</td></tr>
+        </table></div>
+        <ol>
+          <li><strong>P(chica)</strong> = <span class="fr"><span>30</span><span>50</span></span> = <span class="fr"><span>3</span><span>5</span></span>. Se usa el total de chicas entre el total de alumnos.</li>
+          <li><strong>P(chica ∩ deporte)</strong> = <span class="fr"><span>18</span><span>50</span></span> = <span class="fr"><span>9</span><span>25</span></span>. Es la casilla donde se cruzan las dos cosas, entre el total.</li>
+          <li><strong>P(deporte / chica)</strong>: solo miramos la fila de las chicas. De 30 chicas, 18 hacen deporte: <span class="fr"><span>18</span><span>30</span></span> = <span class="fr"><span>3</span><span>5</span></span>.</li>
+          <li><strong>P(chica / deporte)</strong>: ahora solo miramos la columna de deporte. De 33 deportistas, 18 son chicas: <span class="fr"><span>18</span><span>33</span></span> = <span class="fr"><span>6</span><span>11</span></span>. No es lo mismo que el paso anterior.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+    </div>
+
+    <div class="section" id="t-total">
+      <h2>Probabilidad total</h2>
+      <p>Cuando el resultado final puede llegar por varias ramas del árbol (por ejemplo, desde dos urnas distintas), se calcula cada camino multiplicando y después se suman todos.</p>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto</h3>
+        <p>Lanzamos una moneda. Si sale cara, sacamos una bola de la urna I (3 rojas y 2 azules); si sale cruz, de la urna II (1 roja y 4 azules). ¿Cuál es la probabilidad de sacar <strong>roja</strong>?</p>
+        <ol>
+          <li><strong>Camino cara y roja:</strong> <span class="fr"><span>1</span><span>2</span></span> · <span class="fr"><span>3</span><span>5</span></span> = <span class="fr"><span>3</span><span>10</span></span>.</li>
+          <li><strong>Camino cruz y roja:</strong> <span class="fr"><span>1</span><span>2</span></span> · <span class="fr"><span>1</span><span>5</span></span> = <span class="fr"><span>1</span><span>10</span></span>.</li>
+          <li><strong>Sumamos:</strong> P(roja) = <span class="fr"><span>3</span><span>10</span></span> + <span class="fr"><span>1</span><span>10</span></span> = <span class="fr"><span>4</span><span>10</span></span> = <span class="fr"><span>2</span><span>5</span></span> = 0,4.</li>
+          <li><strong>Al revés:</strong> si la bola ha salido roja, ¿qué probabilidad hay de que viniera de la urna I? Es una condicionada: P(I/roja) = <span class="fr"><span>P(I ∩ roja)</span><span>P(roja)</span></span> = <span class="fr"><span>3/10</span><span>4/10</span></span> = <span class="fr"><span>3</span><span>4</span></span> = 0,75.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+    </div>
+    <div class="row"><button class="btn primary" data-tab="practica">Ir a practicar</button></div>
+  </section>
+
+  <!-- ================= EXPERIMENTA ================= -->
+  <section class="panel" id="experimenta" role="tabpanel" aria-labelledby="tab-experimenta" hidden>
+    <div class="section">
+      <h2>Frecuencia relativa y probabilidad</h2>
+      <p>La <strong>frecuencia relativa</strong> de un suceso es el número de veces que ocurre dividido entre el número de veces que repites el experimento. Si repites muchas veces, se acerca a la probabilidad. Compruébalo.</p>
+    </div>
+    <div class="card">
+      <div class="sim-controls">
+        <div class="field"><label for="simExp">Experimento</label>
+          <select id="simExp">
+            <option value="moneda">Lanzar una moneda</option>
+            <option value="dado">Lanzar un dado</option>
+            <option value="dos">Lanzar dos dados y sumar</option>
+          </select></div>
+        <div class="field"><label for="simEv">Suceso</label><select id="simEv"></select></div>
+      </div>
+      <div class="field">
+        <label for="simGuess">Antes de lanzar: ¿qué probabilidad esperas?</label>
+        <div class="ans-row">
+          <input id="simGuess" class="ans" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Ej.: 1/6">
+          <button class="btn" id="simGuessBtn">Comprobar</button>
+        </div>
+        <div class="fb" id="simGuessFb" aria-live="polite"></div>
+      </div>
+      <div class="row">
+        <button class="btn primary" data-throw="1">Lanzar 1</button>
+        <button class="btn primary" data-throw="10">Lanzar 10</button>
+        <button class="btn primary" data-throw="100">Lanzar 100</button>
+        <button class="btn primary" data-throw="1000">Lanzar 1000</button>
+        <button class="btn ghost" id="simReset">Empezar de nuevo</button>
+      </div>
+      <div class="sim-stats" id="simStats"></div>
+      <label class="check"><input type="checkbox" id="simTheo"> Mostrar la probabilidad teórica en la gráfica</label>
+      <div id="simChart"></div>
+      <div id="simHist"></div>
+      <p class="small" id="simLast" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <h3>Para pensar</h3>
+      <ul class="clean">
+        <li>Lanza 10 veces y anota la frecuencia relativa. Empieza de nuevo y repite. ¿Sale lo mismo?</li>
+        <li>Ahora lanza 1000 veces. ¿Qué le pasa a la línea azul?</li>
+        <li>Con dos dados, compara «suma 7» con «suma 2». ¿Cuál es más probable y por qué?</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= PRACTICA ================= -->
+  <section class="panel" id="practica" role="tabpanel" aria-labelledby="tab-practica" hidden>
+    <div id="pHome" class="panel">
+      <div class="section">
+        <h2>Elige cómo practicar</h2>
+        <p>Escribe las probabilidades como fracción (3/8), decimal (0,375 o 0'375) o porcentaje (37,5 %). No hace falta simplificar. En los ejercicios largos se te piden los pasos uno a uno.</p>
+      </div>
+      <div class="modes">
+        <button class="mode main" data-mode="completa"><strong>Sesión completa</strong><span>10 ejercicios de menos a más, con combinatoria incluida. Unos 15 minutos.</span></button>
+        <button class="mode" data-mode="C"><strong>Combinatoria</strong><span>Variaciones, permutaciones y combinaciones, y su uso con Laplace.</span></button>
+        <button class="mode" data-mode="1"><strong>Nivel 1 · Básico</strong><span>Regla de Laplace con dados, urnas y cartas.</span></button>
+        <button class="mode" data-mode="2"><strong>Nivel 2 · Sucesos</strong><span>Unión, intersección, contrario y dos dados.</span></button>
+        <button class="mode" data-mode="3"><strong>Nivel 3 · Compuestos</strong><span>Árboles, con y sin reemplazamiento, independencia.</span></button>
+        <button class="mode" data-mode="4"><strong>Nivel 4 · Tipo examen</strong><span>Tablas, condicionada, independencia y probabilidad total.</span></button>
+      </div>
+      <div class="card" id="history"></div>
+    </div>
+    <div id="pRun" class="card" hidden></div>
+    <div id="pSum" class="panel" hidden></div>
+  </section>
+  </main>
+</div>
+
+<script>
+// BEGIN-LOGIC
+/* ---------- Fracciones exactas ---------- */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}
+function F(n,d){if(d===undefined)d=1;if(d===0)throw new Error('denominador 0');if(d<0){n=-n;d=-d;}const g=gcd(n,d);return {n:n/g,d:d/g};}
+const add=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d);
+const sub=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d);
+const mul=(a,b)=>F(a.n*b.n,a.d*b.d);
+const eqF=(a,b)=>a.n*b.d===b.n*a.d;
+const val=a=>a.n/a.d;
+const ONE=F(1);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const range=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r;};
+
+/* ---------- Formato español ---------- */
+function decES(x,max){if(max===undefined)max=4;let s=(Math.round(x*Math.pow(10,max))/Math.pow(10,max)).toFixed(max);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return s.replace('.',',');}
+function exactDec(f,places){const y=f.n*Math.pow(10,places)/f.d;return Math.abs(y-Math.round(y))<1e-9;}
+function frH(n,d){return d===1?String(n):`<span class="fr"><span>${n}</span><span>${d}</span></span>`;}
+function fH(f){return frH(f.n,f.d);}
+function decOf(f){return exactDec(f,4)?'= '+decES(val(f),4):'≈ '+decES(val(f),3);}
+// fracción sin simplificar, su simplificada si cambia y su decimal
+function show(n,d){const f=F(n,d);let s=frH(n,d);if(f.d!==d&&d!==1)s+=' = '+fH(f);if(f.d!==1)s+=' '+decOf(f);return s;}
+function showF(f){return show(f.n,f.d);}
+function dH(f){return decES(val(f),4);} // decimal en texto
+function pct(f){return decES(val(f)*100,2)+' %';}
+
+/* ---------- Lectura y corrección de respuestas ---------- */
+function toFracDec(t,extra){let neg=t[0]==='-';if(neg)t=t.slice(1);if(t[0]==='.')t='0'+t;const parts=t.split('.');const fp=parts[1]||'';const n=parseInt(parts[0]+fp,10);return F(neg?-n:n,Math.pow(10,fp.length+extra));}
+function parseAns(raw){
+  let s=String(raw==null?'':raw).trim().replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/:/g,'/').replace(/['’´`]/g,',');
+  if(!s)return null;
+  let m;
+  if((m=s.match(/^(-?\d+)\/(-?\d+)$/))){const n=+m[1],d=+m[2];if(d===0)return {err:'den0'};return {kind:'frac',f:F(n,d),raw:s};}
+  if((m=s.match(/^(-?\d*[.,]?\d+)%$/))){const t=m[1].replace(',','.');const dec=(t.split('.')[1]||'').length;return {kind:'pct',f:toFracDec(t,2),places:dec+2,raw:s};}
+  if(/^-?\d*[.,]?\d+$/.test(s)){const t=s.replace(',','.');const dec=(t.split('.')[1]||'').length;return {kind:'dec',f:toFracDec(t,0),places:dec,raw:s};}
+  return {err:'formato'};
+}
+// 'exact' | 'approx' | false. Se aceptan decimales redondeados (al menos 2 cifras) si el valor exacto no es un decimal de esa longitud.
+function sameValue(p,t){
+  if(eqF(p.f,t))return 'exact';
+  if(p.kind==='frac')return false;
+  if(p.places>=2&&!exactDec(t,p.places)&&Math.abs(val(p.f)-val(t))<=0.5*Math.pow(10,-p.places)+1e-12)return 'approx';
+  return false;
+}
+function showRaw(p){return p.raw.replace(/\./g,',').replace('%',' %');}
+function checkStep(step,raw){
+  if(step.count&&typeof raw==='string'){const t=raw.trim();if(/^\d{1,3}([.\s]\d{3})+$/.test(t))raw=t.replace(/[.\s]/g,'');}
+  const p=parseAns(raw);
+  if(!p)return {status:'empty',msg:'Escribe tu respuesta antes de comprobar.'};
+  if(p.err==='den0')return {status:'format',msg:'El denominador de una fracción no puede ser 0.'};
+  if(p.err)return {status:'format',msg:step.count?'Aquí se pide un número entero, por ejemplo 12.':'No entiendo ese formato. Escribe una fracción (3/8), un decimal (0,375) o un porcentaje (37,5 %).'};
+  if(step.count&&(p.kind!=='dec'||p.places>0||p.f.d!==1))return {status:'format',msg:'Aquí se pide un número de casos: escribe un número entero.'};
+  const s=sameValue(p,step.ans);
+  if(s)return {status:'ok',approx:s==='approx',p};
+  const ms=step.mistakes||[];
+  for(const m of ms){if(!eqF(m.val,step.ans)&&sameValue(p,m.val))return {status:'bad',msg:m.msg,p};}
+  if(!step.count){
+    const x=val(p.f);
+    if(step.ans.n!==0&&eqF(p.f,F(step.ans.d,step.ans.n)))return {status:'bad',msg:'Has puesto la fracción al revés: los casos favorables van arriba y los posibles abajo.',p};
+    if(x>1)return {status:'bad',msg:'Una probabilidad nunca es mayor que 1. Revisa si has puesto el total arriba o si has sumado algo que no tocaba.',p};
+    if(x<0)return {status:'bad',msg:'Una probabilidad nunca es negativa: siempre está entre 0 y 1.',p};
+    if(!step.noComp&&eqF(p.f,sub(ONE,step.ans)))return {status:'bad',msg:'Has calculado la probabilidad del suceso contrario. Vuelve a leer qué te piden.',p};
+  }
+  return {status:'bad',msg:step.why||'No coincide con el resultado.',p};
+}
+
+/* ---------- Dibujos ---------- */
+const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,25],[72,25],[28,50],[72,50],[28,75],[72,75]]};
+function dieSVG(n,cls){return `<svg class="${cls||'die'}" viewBox="0 0 100 100" role="img" aria-label="cara ${n}"><rect x="6" y="6" width="88" height="88" rx="16"/>${PIPS[n].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="9"/>`).join('')}</svg>`;}
+function ballsSVG(groups){ // groups: [{k, cls, name}]
+  let out='';for(const g of groups){for(let i=0;i<g.k;i++)out+=`<svg width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="bola ${g.name}"><circle class="${g.cls}" cx="15" cy="15" r="12"/></svg>`;}
+  const label=groups.filter(g=>g.k>0).map(g=>`${g.k} ${g.k===1?g.name:g.pl}`).join(', ');
+  return `<div class="balls" aria-label="${label}">${out}</div><p class="small">${label}</p>`;
+}
+function svgFrac(x,y,s){
+  if(s.indexOf('/')<0)return `<text class="t-fr" x="${x}" y="${y+5}" text-anchor="middle">${s}</text>`;
+  const [n,d]=s.split('/');const w=Math.max(n.length,d.length)*5+5;
+  return `<text class="t-fr" x="${x}" y="${y-4}" text-anchor="middle">${n}</text><line class="t-frl" x1="${x-w}" x2="${x+w}" y1="${y}" y2="${y}"/><text class="t-fr" x="${x}" y="${y+15}" text-anchor="middle">${d}</text>`;
+}
+// t: {c:['R','A'], p1:['4/6','2/6'], p2:[['3/5','2/5'],['4/5','1/5']], hl:[índices de hojas 0..3]}
+function treeSVG(t){
+  const k=t.p1.length,H=k===3?330:260,R=[24,H/2],dy=k===3?30:32;const L1=[],L2=[];
+  for(let i=0;i<k;i++){const y=H*(2*i+1)/(2*k);L1.push([170,y]);L2.push([330,y-dy],[330,y+dy]);}
+  const hl=t.hl||[];const c2=t.c2||t.c;let s=`<svg class="tree" viewBox="0 0 440 ${H}" role="img" aria-label="Diagrama de árbol">`;
+  const line=(a,b,on)=>`<line class="t-line${on?' t-hl':''}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+  for(let i=0;i<k;i++){const on=hl.includes(2*i)||hl.includes(2*i+1);s+=line(R,L1[i],on);
+    for(let j=0;j<2;j++)s+=line(L1[i],L2[2*i+j],hl.includes(2*i+j));}
+  for(let i=0;i<k;i++){const mid=(k-1)/2;const off=i<mid?-18:i>mid?22:(t.p1[i].indexOf('/')>=0?-20:-10);
+    s+=svgFrac((R[0]+L1[i][0])/2-14,(R[1]+L1[i][1])/2+off,t.p1[i]);
+    for(let j=0;j<2;j++){const a=L1[i],b=L2[2*i+j];const lx=(a[0]+b[0])/2-12,ly=(a[1]+b[1])/2+(j===0?(k===3?-10:-18):(k===3?20:24));s+=svgFrac(lx,ly,t.p2[i][j]);}}
+  s+=`<circle class="t-node" cx="${R[0]}" cy="${R[1]}" r="6"/>`;
+  for(let i=0;i<k;i++){s+=`<circle class="t-node" cx="${L1[i][0]}" cy="${L1[i][1]}" r="15"/><text class="t-txt" x="${L1[i][0]}" y="${L1[i][1]+5}" text-anchor="middle">${t.c[i]}</text>`;
+    for(let j=0;j<2;j++){const b=L2[2*i+j];s+=`<circle class="t-node" cx="${b[0]}" cy="${b[1]}" r="15"/><text class="t-txt" x="${b[0]}" y="${b[1]+5}" text-anchor="middle">${c2[j]}</text><text class="t-leaf" x="${b[0]+24}" y="${b[1]+5}">${t.c[i]}${t.c2?' ':''}${c2[j]}</text>`;}}
+  return `<div class="tscroll">${s}</svg></div>`;
+}
+function sumTable(pred){
+  let h='<div class="tscroll"><table class="ct sum6"><tr><th>+</th>'+range(1,6).map(j=>`<th>${j}</th>`).join('')+'</tr>';
+  for(let i=1;i<=6;i++){h+=`<tr><th>${i}</th>`;for(let j=1;j<=6;j++)h+=`<td${pred&&pred(i,j)?' class="hl"':''}>${i+j}</td>`;h+='</tr>';}
+  return h+'</table></div><p class="small">Filas: primer dado. Columnas: segundo dado. Cada casilla es un resultado.</p>';
+}
+
+/* ---------- Categorías y niveles ---------- */
+const CATS={
+  comb:{name:'Combinatoria',go:'t-combinatoria'},
+  combprob:{name:'Combinatoria y regla de Laplace',go:'t-combinatoria'},
+  cond:{name:'Condicionada e independencia',go:'t-condicionada'},
+  laplace:{name:'Regla de Laplace',go:'t-laplace'},
+  dosdados:{name:'Espacio muestral con dos dados',go:'t-laplace'},
+  union:{name:'Unión, intersección y contrario',go:'t-propiedades'},
+  arbol:{name:'Diagramas de árbol',go:'t-compuestos'},
+  monedas:{name:'Contar casos en experimentos compuestos',go:'t-compuestos'},
+  indep:{name:'Sucesos independientes',go:'t-compuestos'},
+  tabla:{name:'Tablas de contingencia y condicionada',go:'t-condicionada'},
+  total:{name:'Probabilidad total',go:'t-total'}
+};
+const LEVELS={C:'Combinatoria',1:'Básico',2:'Sucesos',3:'Compuestos',4:'Tipo examen'};
+const fmtN=n=>n>=10000?String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '):String(n);
+const MSG_ODDS='Has dividido entre los casos <em>no</em> favorables. En la regla de Laplace se divide entre todos los casos posibles.';
+
+/* ---------- Nivel 1: dado ---------- */
+const DADO_EV=[
+  {txt:'sacar un número par',f:x=>x%2===0},
+  {txt:'sacar un número impar',f:x=>x%2===1},
+  {txt:'sacar un múltiplo de 3',f:x=>x%3===0},
+  {txt:'sacar un número primo',f:x=>x===2||x===3||x===5,trap:{c:4,msg:'El 1 no es un número primo: los primos del dado son 2, 3 y 5.'}},
+  {txt:'sacar un divisor de 6',f:x=>6%x===0},
+  {gen:()=>{const k=rnd(2,4);return {txt:`sacar un número mayor que ${k}`,f:x=>x>k,trap:{c:7-k,msg:`«Mayor que ${k}» no incluye el propio ${k}.`}};}},
+  {gen:()=>{const k=rnd(3,5);return {txt:`sacar un número menor que ${k}`,f:x=>x<k,trap:{c:k,msg:`«Menor que ${k}» no incluye el propio ${k}.`}};}},
+  {gen:()=>{const k=rnd(2,5);return {txt:`sacar un número mayor o igual que ${k}`,f:x=>x>=k,trap:{c:6-k,msg:`«Mayor o igual que ${k}» sí incluye el ${k}.`}};}}
+];
+function genDado(){
+  let e=pick(DADO_EV);if(e.gen)e=e.gen();
+  const set=range(1,6).filter(e.f),k=set.length,ans=F(k,6);
+  const mf=[{val:F(6),msg:'6 son los casos posibles (todas las caras). Los favorables son solo las caras que cumplen el suceso.'},{val:F(6-k),msg:'Has contado las caras que <em>no</em> cumplen el suceso.'}];
+  if(e.trap)mf.unshift({val:F(e.trap.c),msg:e.trap.msg});
+  const sol=`Casos favorables: {${set.join(', ')}}, que son ${k}. Casos posibles: 6. P = ${show(k,6)}.`;
+  return {cat:'laplace',
+    text:`Lanzamos un dado de seis caras. ¿Cuál es la probabilidad de <strong>${e.txt}</strong>?`,
+    visual:`<div class="dice-row">${range(1,6).map(n=>dieSVG(n)).join('')}</div><p class="small">Espacio muestral: E = {1, 2, 3, 4, 5, 6}</p>`,
+    steps:[
+      {q:'¿Cuántos casos favorables hay?',count:true,ans:F(k),mistakes:mf,why:`Escribe una a una las caras que cumplen «${e.txt}» y cuéntalas.`,sol:`Las caras que cumplen el suceso son {${set.join(', ')}}: ${k} casos favorables.`},
+      {q:'¿Cuál es la probabilidad?',ans,mistakes:[{val:F(k,6-k),msg:MSG_ODDS}],why:'Aplica la regla de Laplace: casos favorables entre casos posibles (6).',sol:`P = ${show(k,6)}`}
+    ],
+    hints:['Los casos posibles son las 6 caras. Piensa qué caras cumplen el suceso.',`Las caras que cumplen el suceso son {${set.join(', ')}}. Ahora usa la regla de Laplace.`,sol],
+    meta:{type:'dado',set,ans}};
+}
+
+/* ---------- Nivel 1: urna ---------- */
+const COLS=[{name:'roja',pl:'rojas',cls:'c1'},{name:'azul',pl:'azules',cls:'c2'},{name:'verde',pl:'verdes',cls:'c3'}];
+function genUrna(){
+  const ks=[rnd(2,7),rnd(2,7),rnd(0,4)];const n=ks[0]+ks[1]+ks[2];
+  const avail=[0,1,2].filter(i=>ks[i]>0);const c=pick(avail);const neg=Math.random()<0.4;
+  const C=COLS[c];const fav=neg?n-ks[c]:ks[c];const ans=F(fav,n);
+  const evTxt=neg?`que <strong>no</strong> sea ${C.name}`:`que sea <strong>${C.name}</strong>`;
+  const groups=[0,1,2].map(i=>({k:ks[i],cls:COLS[i].cls,name:COLS[i].name,pl:COLS[i].pl}));
+  const mf=[];if(neg)mf.push({val:F(ks[c]),msg:`Esas son las bolas ${C.pl}. El enunciado pide que <em>no</em> sea ${C.name}.`});
+  else mf.push({val:F(n-ks[c]),msg:`Has contado las bolas que no son ${C.pl}.`});
+  mf.push({val:F(n),msg:'Ese es el total de bolas (casos posibles), no los favorables.'});
+  const favTxt=neg?`las que no son ${C.pl}: ${n} − ${ks[c]} = ${fav}`:`las ${C.pl}: ${fav}`;
+  const sol=`Casos posibles: ${n} bolas. Casos favorables: ${favTxt}. P = ${show(fav,n)}.`;
+  return {cat:'laplace',
+    text:`En una urna hay ${groups.filter(g=>g.k>0).map(g=>`${g.k} bolas ${g.pl}`).join(', ').replace(/, ([^,]*)$/,' y $1')}. Sacamos una bola al azar. ¿Cuál es la probabilidad de ${evTxt}?`,
+    visual:ballsSVG(groups),
+    steps:[
+      {q:'¿Cuántos casos posibles hay?',count:true,ans:F(n),mistakes:[{val:F(ks[c]),msg:`Esas son solo las bolas ${C.pl}. Los casos posibles son todas las bolas de la urna.`}],why:'Los casos posibles son todas las bolas: súmalas.',sol:`Hay ${ks.filter(x=>x>0).join(' + ')} = ${n} bolas.`},
+      {q:'¿Cuántos casos favorables hay?',count:true,ans:F(fav),mistakes:mf,why:'Cuenta solo las bolas que cumplen lo que pide el enunciado.',sol:`Favorables: ${favTxt}.`},
+      {q:'¿Cuál es la probabilidad?',ans,mistakes:[{val:F(fav,n-fav),msg:MSG_ODDS}],why:'Divide los casos favorables entre los posibles.',sol:`P = ${show(fav,n)}`}
+    ],
+    hints:['Primero cuenta todas las bolas. Después, solo las que cumplen el suceso.',`Hay ${n} bolas en total.${neg?` Si no puede ser ${C.name}, quita las ${C.pl} del total.`:''}`,sol],
+    meta:{type:'urna',ks,c,neg,ans}};
+}
+
+/* ---------- Baraja española ---------- */
+const PALOS=['oros','copas','espadas','bastos'];const VALS=[1,2,3,4,5,6,7,10,11,12];
+const DECK=[];for(const p of PALOS)for(const v of VALS)DECK.push({p,v});
+const isFig=c=>c.v>=10;
+const CARD_EV={
+  oros:{txt:'una carta de oros',f:c=>c.p==='oros'},copas:{txt:'una carta de copas',f:c=>c.p==='copas'},espadas:{txt:'una carta de espadas',f:c=>c.p==='espadas'},bastos:{txt:'una carta de bastos',f:c=>c.p==='bastos'},
+  figura:{txt:'una figura (sota, caballo o rey)',f:isFig},as:{txt:'un as',f:c=>c.v===1},rey:{txt:'un rey',f:c=>c.v===12},siete:{txt:'un siete',f:c=>c.v===7},
+  figOros:{txt:'una figura de oros',f:c=>c.p==='oros'&&isFig(c)},menor4:{txt:'una carta con número menor que 4 (as, 2 o 3)',f:c=>c.v<4}
+};
+const BARAJA_TXT='La baraja española tiene 40 cartas: 4 palos (oros, copas, espadas y bastos) y en cada palo as, 2, 3, 4, 5, 6, 7, sota, caballo y rey.';
+const cnt=f=>DECK.filter(f).length;
+function genBaraja(){
+  const key=pick(['oros','copas','figura','as','rey','siete','figOros','menor4']);const e=CARD_EV[key];const k=cnt(e.f);
+  const sol=`Casos posibles: 40. Casos favorables: ${k}. P = ${show(k,40)}.`;
+  const mf=[{val:F(40),msg:'40 son todas las cartas (casos posibles).'}];
+  if(key==='figura')mf.push({val:F(3),msg:'Hay 3 figuras en cada palo, pero hay 4 palos: 3 · 4 = 12.'});
+  if(key==='figura')mf.push({val:F(16),msg:'Las figuras son sota, caballo y rey; el as no es figura.'});
+  return {cat:'laplace',text:`${BARAJA_TXT} Sacamos una carta al azar. ¿Cuál es la probabilidad de sacar <strong>${e.txt}</strong>?`,
+    steps:[
+      {q:'¿Cuántos casos favorables hay?',count:true,ans:F(k),mistakes:mf,why:'Cuenta cuántas cartas de la baraja cumplen el suceso. Piensa cuántas hay en cada palo y multiplica por los palos que sirvan.',sol:`Hay ${k} cartas que cumplen el suceso.`},
+      {q:'¿Cuál es la probabilidad?',ans:F(k,40),mistakes:[{val:F(k,10),msg:'Has dividido entre 10, que son las cartas de un palo. Los casos posibles son las 40 cartas.'},{val:F(k,48),msg:'La baraja española de 40 cartas no tiene ochos ni nueves: son 40 casos posibles.'},{val:F(k,40-k),msg:MSG_ODDS}],why:'Divide los casos favorables entre 40.',sol:`P = ${show(k,40)}`}
+    ],
+    hints:['Cada palo tiene 10 cartas. Cuenta cuántas cumplen el suceso en un palo y multiplica por los palos que sirvan.',`Hay ${k} cartas favorables. Los casos posibles son 40.`,sol],
+    meta:{type:'baraja',key,k}};
+}
+/* ---------- Nivel 2: unión con cartas ---------- */
+const CARD_PAIRS=[['oros','figura'],['as','espadas'],['copas','siete'],['figura','as'],['rey','bastos'],['oros','copas'],['figura','oros'],['siete','as']];
+function genBarajaUnion(){
+  const [ka,kb]=pick(CARD_PAIRS);const A=CARD_EV[ka],B=CARD_EV[kb];
+  const a=cnt(A.f),b=cnt(B.f),c=cnt(x=>A.f(x)&&B.f(x)),u=cnt(x=>A.f(x)||B.f(x));
+  const inc=c===0;
+  const sol=`P(A) = ${frH(a,40)}, P(B) = ${frH(b,40)}, P(A ∩ B) = ${frH(c,40)}. P(A ∪ B) = ${frH(a,40)} + ${frH(b,40)} − ${frH(c,40)} = ${show(u,40)}.${inc?' Como A y B son incompatibles, bastaba con sumar.':''}`;
+  const lastM=[];if(!inc)lastM.push({val:F(a+b,40),msg:'Has sumado P(A) y P(B) sin restar P(A ∩ B). Las cartas que cumplen las dos cosas se cuentan dos veces.'});
+  lastM.push({val:F(c,40),msg:'Eso es la intersección (que se cumplan las dos cosas). La unión es que se cumpla al menos una.'});
+  return {cat:'union',text:`${BARAJA_TXT} Sacamos una carta al azar. Sea A = «sacar ${A.txt}» y B = «sacar ${B.txt}». Calcula la probabilidad de sacar ${A.txt} <strong>o</strong> ${B.txt}, es decir, P(A ∪ B).`,
+    steps:[
+      {q:'P(A) =',ans:F(a,40),mistakes:[{val:F(a,10),msg:'Los casos posibles son las 40 cartas, no las 10 de un palo.'}],why:'Cuenta las cartas que cumplen A y divide entre 40.',sol:`P(A) = ${show(a,40)}`},
+      {q:'P(B) =',ans:F(b,40),why:'Cuenta las cartas que cumplen B y divide entre 40.',sol:`P(B) = ${show(b,40)}`},
+      {q:'P(A ∩ B) = (cartas que cumplen las dos cosas a la vez)',ans:F(c,40),noComp:true,mistakes:[{val:F(u,40),msg:'Eso es la unión. La intersección son solo las cartas que cumplen A y B a la vez.'}],why:'Busca las cartas que cumplen A y también B. Si no hay ninguna, escribe 0.',sol:inc?'No hay ninguna carta que cumpla las dos cosas: A y B son incompatibles, P(A ∩ B) = 0.':`Hay ${c} carta${c>1?'s':''} que cumple${c>1?'n':''} las dos cosas: P(A ∩ B) = ${show(c,40)}.`},
+      {q:'P(A ∪ B) =',ans:F(u,40),mistakes:lastM,why:'Usa P(A ∪ B) = P(A) + P(B) − P(A ∩ B).',sol:`P(A ∪ B) = ${show(u,40)}`}
+    ],
+    hints:['Calcula cada probabilidad por separado con la regla de Laplace y luego usa la fórmula de la unión.',`Hay ${a} cartas que cumplen A y ${b} que cumplen B. ¿Cuántas cumplen las dos?`,sol],
+    meta:{type:'barajaU',ka,kb,a,b,c,u}};
+}
+
+/* ---------- Nivel 2: dos dados ---------- */
+function genDosDados(){
+  const opts=[
+    ()=>{const s=rnd(3,11);return {txt:`que la suma sea ${s}`,f:(i,j)=>i+j===s,sum:s};},
+    ()=>({txt:'sacar dobles (los dos dados iguales)',f:(i,j)=>i===j}),
+    ()=>{const s=rnd(7,10);return {txt:`que la suma sea mayor que ${s}`,f:(i,j)=>i+j>s};},
+    ()=>({txt:'sacar al menos un 6',f:(i,j)=>i===6||j===6,atleast:true}),
+    ()=>({txt:'que la suma sea par',f:(i,j)=>(i+j)%2===0})
+  ];
+  const e=pick(opts)();let fav=0,unord=0;
+  for(let i=1;i<=6;i++)for(let j=1;j<=6;j++){if(e.f(i,j)){fav++;if(i<=j)unord++;}}
+  const mf=[];if(unord!==fav)mf.push({val:F(unord),msg:'Has contado (1, 2) y (2, 1) como el mismo resultado. Con dos dados son distintos: imagina un dado rojo y otro azul.'});
+  if(e.atleast)mf.push({val:F(12),msg:'Has contado dos veces el (6, 6). Hay 6 + 6 − 1 = 11 resultados con algún 6.'});
+  const mp=[];if(e.sum)mp.push({val:F(1,11),msg:'Has tomado las 11 sumas posibles (de 2 a 12) como si fueran igual de probables, y no lo son: la suma 7 sale de 6 formas y la suma 2 de una sola.'});
+  const sol=`Hay 6 · 6 = 36 resultados equiprobables. Cumplen el suceso ${fav}. P = ${show(fav,36)}.`;
+  return {cat:'dosdados',text:`Lanzamos dos dados de seis caras. ¿Cuál es la probabilidad de <strong>${e.txt}</strong>?`,
+    steps:[
+      {q:'¿Cuántos resultados posibles hay (casos posibles)?',count:true,ans:F(36),mistakes:[{val:F(12),msg:'Los resultados no se suman. Cada cara del primer dado se combina con cada cara del segundo: 6 · 6 = 36.'},{val:F(11),msg:'Las sumas posibles son 11 (de 2 a 12), pero no son igual de probables, así que no sirven para la regla de Laplace. Cuenta los pares (dado 1, dado 2).'},{val:F(21),msg:'Has contado (1, 2) y (2, 1) como el mismo resultado. Con dos dados son distintos: hay 36.'}],why:'Cada una de las 6 caras del primer dado puede ir con cada una de las 6 del segundo.',sol:'Hay 6 · 6 = 36 resultados posibles.'},
+      {q:'¿Cuántos casos favorables hay?',count:true,ans:F(fav),mistakes:mf,why:'Haz la tabla de 6 × 6 y marca las casillas que cumplen el suceso.',sol:`Cumplen el suceso ${fav} casillas de la tabla.${sumTable(e.f)}`},
+      {q:'¿Cuál es la probabilidad?',ans:F(fav,36),mistakes:mp.concat([{val:F(fav,36-fav),msg:MSG_ODDS}]),why:'Divide los casos favorables entre 36.',sol:`P = ${show(fav,36)}`}
+    ],
+    hints:['No cuentes sumas: cuenta pares (dado 1, dado 2). (3, 4) y (4, 3) son resultados distintos.',`Esta es la tabla con todas las sumas. Cuenta las casillas que cumplen el suceso.${sumTable(null)}`,sol+sumTable(e.f)],
+    meta:{type:'dos',fav}};
+}
+
+/* ---------- Niveles 2 y 4: unión con decimales ---------- */
+const UCTX=[
+  {who:'un alumno del instituto',A:'juegue al fútbol',B:'juegue al baloncesto'},
+  {who:'un vecino del barrio',A:'tenga perro',B:'tenga gato'},
+  {who:'un alumno de 4º',A:'apruebe Matemáticas',B:'apruebe Inglés'},
+  {who:'un cliente de una librería',A:'compre una novela',B:'compre un cómic'}
+];
+function genUnionNum(level){
+  let a,b,c;do{a=rnd(25,60);b=rnd(20,55);c=rnd(5,Math.min(a,b)-5);}while(a+b-c>95);
+  const u=a+b-c;const ctx=pick(UCTX);
+  const fa=F(a,100),fb=F(b,100),fc=F(c,100),fu=F(u,100);
+  const type=level===2?pick(['union','union','soloA']):pick(['ninguno','inter','soloUno']);
+  const base=`Elegimos al azar ${ctx.who}. Sea A = «que ${ctx.A}» y B = «que ${ctx.B}».`;
+  const d=x=>decES(val(x));
+  if(type==='union'){
+    const sol=`P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = ${d(fa)} + ${d(fb)} − ${d(fc)} = ${d(fu)}`;
+    return {cat:'union',text:`${base} Sabemos que P(A) = ${d(fa)}, P(B) = ${d(fb)} y P(A ∩ B) = ${d(fc)}. ¿Cuál es la probabilidad de que ${ctx.A} <strong>o</strong> ${ctx.B}?`,
+      steps:[{q:'P(A ∪ B) =',ans:fu,mistakes:[{val:F(a+b,100),msg:'Has sumado P(A) y P(B) sin restar P(A ∩ B). Los que cumplen las dos cosas se cuentan dos veces.'},{val:F(a+b+c,100),msg:'La intersección se resta, no se suma.'},{val:mul(fa,fb),msg:'Multiplicar no sirve aquí: piden la unión, y además no sabemos si los sucesos son independientes.'}],why:'Usa P(A ∪ B) = P(A) + P(B) − P(A ∩ B).',sol}],
+      hints:['«O» significa unión: que ocurra A, o B, o los dos.','La fórmula es P(A ∪ B) = P(A) + P(B) − P(A ∩ B).',sol],meta:{type:'u',a,b,c,ans:fu}};
+  }
+  if(type==='soloA'){
+    const r=F(a-c,100);const sol=`Los que cumplen A son ${d(fa)}; de ellos, ${d(fc)} también cumplen B. Solo A: ${d(fa)} − ${d(fc)} = ${d(r)}.`;
+    return {cat:'union',text:`${base} Sabemos que P(A) = ${d(fa)}, P(B) = ${d(fb)} y P(A ∩ B) = ${d(fc)}. ¿Cuál es la probabilidad de que ${ctx.A} pero <strong>no</strong> ${ctx.B}? Es decir, P(A − B) = P(A ∩ <span class="ov">B</span>).`,
+      steps:[{q:'P(A ∩ <span class="ov">B</span>) =',ans:r,mistakes:[{val:fa,msg:'Eso es P(A), que incluye también a los que cumplen B.'},{val:sub(ONE,fb),msg:'Eso es P(<span class="ov">B</span>): incluye también a quienes no cumplen ni A ni B.'},{val:F(a+b-2*c,100),msg:'Eso es que ocurra solo uno de los dos (A sin B o B sin A). Aquí solo piden A sin B.'}],why:'Dibuja un diagrama de Venn: de A quita la parte que comparte con B.',sol}],
+      hints:['Dibuja dos círculos que se cortan, A y B. ¿Qué zona te piden?','Te piden la parte de A que queda fuera de B: P(A) − P(A ∩ B).',sol],meta:{type:'sa',a,b,c,ans:r}};
+  }
+  if(type==='soloUno'){
+    const r1=F(a-c,100),r2=F(b-c,100),r=F(a+b-2*c,100);
+    const sol=`P(A − B) = ${d(fa)} − ${d(fc)} = ${d(r1)}. P(B − A) = ${d(fb)} − ${d(fc)} = ${d(r2)}. Son incompatibles, así que se suman: ${d(r1)} + ${d(r2)} = ${d(r)}.`;
+    return {cat:'union',text:`${base} Sabemos que P(A) = ${d(fa)}, P(B) = ${d(fb)} y P(A ∩ B) = ${d(fc)}. ¿Cuál es la probabilidad de que cumpla <strong>solo una</strong> de las dos cosas? Es decir, P((A − B) ∪ (B − A)).`,
+      steps:[
+        {q:'P(A − B) =',ans:r1,mistakes:[{val:fa,msg:'Eso es P(A), que incluye a los que también cumplen B. P(A − B) = P(A) − P(A ∩ B).'}],why:'P(A − B) = P(A) − P(A ∩ B).',sol:`P(A − B) = ${d(r1)}`},
+        {q:'P(B − A) =',ans:r2,mistakes:[{val:fb,msg:'Eso es P(B), que incluye a los que también cumplen A.'}],why:'P(B − A) = P(B) − P(A ∩ B).',sol:`P(B − A) = ${d(r2)}`},
+        {q:'P(solo una) =',ans:r,mistakes:[{val:fu,msg:'Esa es la unión, que incluye a los que cumplen las dos cosas.'},{val:F(u-c,100),msg:'Has restado P(A ∩ B) solo una vez a la unión, y está contada en A y en B.'}],why:'Suma las dos diferencias: no tienen nada en común.',sol:`${d(r1)} + ${d(r2)} = ${d(r)}`}
+      ],hints:['«Solo una» es A sin B, o B sin A. Dibuja el diagrama de Venn.','Calcula P(A − B) = P(A) − P(A ∩ B) y lo mismo con B. Luego suma.',sol],meta:{type:'su',a,b,c,ans:r}};
+  }
+  if(type==='ninguno'){
+    const r=F(100-u,100);const sol=`P(A ∪ B) = ${d(fa)} + ${d(fb)} − ${d(fc)} = ${d(fu)}. «Ninguno de los dos» es el contrario de la unión: 1 − ${d(fu)} = ${d(r)}.`;
+    return {cat:'union',text:`${base} Sabemos que P(A) = ${d(fa)}, P(B) = ${d(fb)} y P(A ∩ B) = ${d(fc)}. ¿Cuál es la probabilidad de que <strong>no</strong> ${ctx.A} <strong>ni</strong> ${ctx.B}?`,
+      steps:[
+        {q:'Primero, P(A ∪ B) =',ans:fu,mistakes:[{val:F(a+b,100),msg:'Te falta restar P(A ∩ B).'}],why:'Usa P(A ∪ B) = P(A) + P(B) − P(A ∩ B).',sol:`P(A ∪ B) = ${d(fu)}`},
+        {q:'P(ninguno) = P(<span class="ov">A</span> ∩ <span class="ov">B</span>) =',ans:r,mistakes:[{val:mul(sub(ONE,fa),sub(ONE,fb)),msg:'Multiplicar P(<span class="ov">A</span>) · P(<span class="ov">B</span>) solo vale si A y B son independientes, y el enunciado no lo dice. Usa el contrario de la unión.'},{val:F(100-a-b,100),msg:'Has restado P(A) y P(B) de 1, pero así la intersección se resta dos veces.'},{val:fu,msg:'Esa es la unión. «Ninguno» es justo lo contrario.'}],why:'«Ni A ni B» es el contrario de «A o B».',sol}
+      ],
+      hints:['«Ni A ni B» es el suceso contrario de «A o B».','Calcula P(A ∪ B) y réstalo de 1.',sol],meta:{type:'ni',a,b,c,ans:r}};
+  }
+  // inter: dado P(A ∪ B), hallar P(A ∩ B)
+  const sol=`De P(A ∪ B) = P(A) + P(B) − P(A ∩ B) despejamos: P(A ∩ B) = ${d(fa)} + ${d(fb)} − ${d(fu)} = ${d(fc)}.`;
+  return {cat:'union',text:`${base} Sabemos que P(A) = ${d(fa)}, P(B) = ${d(fb)} y P(A ∪ B) = ${d(fu)}. ¿Cuál es la probabilidad de que ${ctx.A} <strong>y</strong> ${ctx.B}?`,
+    steps:[{q:'P(A ∩ B) =',ans:fc,noComp:true,mistakes:[{val:mul(fa,fb),msg:'P(A) · P(B) solo da la intersección si los sucesos son independientes, y no lo sabemos. Despeja de la fórmula de la unión.'},{val:F(a+b+u,100),msg:'Despeja con cuidado: P(A ∩ B) = P(A) + P(B) − P(A ∪ B).'}],why:'Despeja P(A ∩ B) en la fórmula de la unión.',sol}],
+    hints:['Escribe la fórmula de la unión y fíjate en qué dato te falta.','P(A ∩ B) = P(A) + P(B) − P(A ∪ B).',sol],meta:{type:'in',a,b,c,ans:fc}};
+}
+
+/* ---------- Niveles 3 y 4: árbol con urna ---------- */
+const PAIRS=[[{n:'roja',pl:'rojas',L:'R',cls:'c1'},{n:'azul',pl:'azules',L:'A',cls:'c2'}],[{n:'verde',pl:'verdes',L:'V',cls:'c3'},{n:'roja',pl:'rojas',L:'R',cls:'c1'}]];
+function genArbol(level){
+  const r=rnd(2,6),a=rnd(2,6),n=r+a;const [X,Y]=pick(PAIRS);const con=Math.random()<0.35;
+  const k=[r,a],C=[X,Y];
+  const p1=[F(r,n),F(a,n)];
+  const p2=con?[[F(r,n),F(a,n)],[F(r,n),F(a,n)]]:[[F(r-1,n-1),F(a,n-1)],[F(r,n-1),F(a-1,n-1)]];
+  const raw2=con?[[[r,n],[a,n]],[[r,n],[a,n]]]:[[[r-1,n-1],[a,n-1]],[[r,n-1],[a-1,n-1]]];
+  const lab=(x)=>`${x[0]}/${x[1]}`;
+  const fullTree=hl=>treeSVG({c:[X.L,Y.L],p1:[`${r}/${n}`,`${a}/${n}`],p2:raw2.map(rw=>rw.map(lab)),hl});
+  const halfTree=treeSVG({c:[X.L,Y.L],p1:[`${r}/${n}`,`${a}/${n}`],p2:[['?','?'],['?','?']]});
+  const modo=con?'<strong>con reemplazamiento</strong> (sacamos una, miramos su color y la devolvemos)':'<strong>sin reemplazamiento</strong> (la primera bola no se devuelve)';
+  const intro=`Una urna tiene ${r} bolas ${X.pl} (${X.L}) y ${a} bolas ${Y.pl} (${Y.L}). Sacamos dos bolas ${modo}.`;
+  const visual=ballsSVG([{k:r,cls:X.cls,name:X.n,pl:X.pl},{k:a,cls:Y.cls,name:Y.n,pl:Y.pl}]);
+  const path=(i,j)=>mul(p1[i],p2[i][j]);
+  const pathTxt=(i,j)=>`${frH(...[k[i],n])} · ${frH(raw2[i][j][0],raw2[i][j][1])} = ${show(k[i]*raw2[i][j][0],n*raw2[i][j][1])}`;
+  const type=level===3?'doble':pick(['distinto','mismo']);
+  if(type==='doble'){
+    const i=pick([0,1]);const Ci=C[i];const ans=path(i,i);
+    const s2m=con?[{val:F(k[i]-1,n-1),msg:'Esta extracción es <em>con</em> reemplazamiento: la bola se devuelve y la urna vuelve a estar como al principio.'}]
+      :[{val:F(k[i],n),msg:'Esa sería la probabilidad si devolvieras la bola. Sin reemplazamiento queda una bola menos en total y una '+Ci.n+' menos.'},{val:F(k[i]-1,n),msg:`Has quitado una bola ${Ci.n}, pero el total también baja: ahora quedan ${n-1} bolas.`},{val:F(k[i],n-1),msg:`El total baja a ${n-1}, pero también queda una bola ${Ci.n} menos: ${k[i]-1}.`}];
+    const fm=[{val:add(p1[i],p2[i][i]),msg:'Has sumado. Las probabilidades de un mismo camino del árbol se multiplican.'}];
+    if(!con)fm.push({val:mul(p1[i],p1[i]),msg:'Ese resultado sería con reemplazamiento. Aquí la segunda probabilidad cambia porque la bola no se devuelve.'});
+    else fm.push({val:mul(p1[i],F(k[i]-1,n-1)),msg:'Ese resultado sería sin reemplazamiento. Aquí la bola se devuelve.'});
+    const sol=`Camino ${Ci.L}${Ci.L}: ${pathTxt(i,i)}.${fullTree([3*i])}`;
+    return {cat:'arbol',text:`${intro} ¿Cuál es la probabilidad de que <strong>las dos sean ${Ci.pl}</strong>?`,visual,
+      steps:[
+        {q:`Probabilidad de que la primera sea ${Ci.n}:`,ans:p1[i],mistakes:[{val:F(k[i],n-k[i]),msg:MSG_ODDS}],why:'En la primera extracción la urna está completa. Usa la regla de Laplace.',sol:`P(1.ª ${Ci.n}) = ${show(k[i],n)}`},
+        {q:`Probabilidad de que la segunda sea ${Ci.n}, sabiendo que la primera lo fue:`,ans:p2[i][i],mistakes:s2m,why:con?'La bola se devuelve: la urna está igual que al principio.':`Piensa cómo queda la urna después de sacar una bola ${Ci.n} y no devolverla.`,sol:con?`La urna no cambia: ${show(k[i],n)}`:`Quedan ${n-1} bolas y ${k[i]-1} ${k[i]-1===1?Ci.n:Ci.pl}: ${show(k[i]-1,n-1)}`},
+        {q:`Probabilidad de que las dos sean ${Ci.pl}:`,ans,mistakes:fm,why:'Es un camino del árbol: multiplica las probabilidades de sus ramas.',sol:`P(${Ci.L}${Ci.L}) = ${pathTxt(i,i)}`}
+      ],
+      hints:['Dibuja un árbol: primera extracción y, de cada rama, la segunda.',`Así empieza el árbol. Piensa qué hay en la urna antes de la segunda extracción.${halfTree}`,sol],
+      meta:{type:'arbol',r,a,con,want:[i,i],ans}};
+  }
+  const paths=type==='distinto'?[[0,1],[1,0]]:[[0,0],[1,1]];
+  const q1=path(...paths[0]),q2=path(...paths[1]),ans=add(q1,q2);
+  const nm=(pp)=>`${C[pp[0]].L}${C[pp[1]].L}`;
+  const sol=`Caminos que sirven: ${nm(paths[0])} y ${nm(paths[1])}. P(${nm(paths[0])}) = ${pathTxt(...paths[0])}. P(${nm(paths[1])}) = ${pathTxt(...paths[1])}. Total: ${fH(q1)} + ${fH(q2)} = ${showF(ans)}.${fullTree(paths.map(pp=>2*pp[0]+pp[1]))}`;
+  const lastM=[{val:mul(q1,q2),msg:'Has multiplicado los dos caminos. Los caminos distintos se suman; solo se multiplica a lo largo de un mismo camino.'}];
+  lastM.push({val:q1,msg:`Solo has contado un camino. ${type==='distinto'?'«Una de cada color» puede salir en los dos órdenes.':'«Del mismo color» puede ser las dos '+X.pl+' o las dos '+Y.pl+'.'}`});
+  lastM.push({val:q2,msg:'Solo has contado uno de los dos caminos que sirven.'});
+  const alt=con?null:add(mul(p1[paths[0][0]],p1[paths[0][1]]),mul(p1[paths[1][0]],p1[paths[1][1]]));
+  if(alt)lastM.push({val:alt,msg:'Ese resultado sería con reemplazamiento. Aquí la segunda extracción cambia porque la bola no se devuelve.'});
+  const stepFor=(pp)=>({q:`P(${nm(pp)}) = (primera ${C[pp[0]].n}, segunda ${C[pp[1]].n})`,ans:path(...pp),mistakes:[{val:add(p1[pp[0]],p2[pp[0]][pp[1]]),msg:'Has sumado las ramas. Por un mismo camino se multiplica.'}].concat(con?[]:[{val:mul(p1[pp[0]],p1[pp[1]]),msg:'Así sería con reemplazamiento. Sin reemplazamiento la segunda rama cambia: queda una bola menos.'}]),why:'Multiplica la rama de la primera extracción por la de la segunda.',sol:`P(${nm(pp)}) = ${pathTxt(...pp)}`});
+  return {cat:'arbol',text:`${intro} ¿Cuál es la probabilidad de que <strong>${type==='distinto'?'sean de distinto color (una de cada)':'las dos sean del mismo color'}</strong>?`,visual,
+    steps:[stepFor(paths[0]),stepFor(paths[1]),{q:'Probabilidad pedida:',ans,mistakes:lastM,why:'El suceso se consigue por dos caminos: suma sus probabilidades.',sol:`P = ${fH(q1)} + ${fH(q2)} = ${showF(ans)}`}],
+    hints:[`Dibuja el árbol y busca qué caminos dan ${type==='distinto'?'una bola de cada color':'dos bolas del mismo color'}. Hay dos.`,`Los caminos son ${nm(paths[0])} y ${nm(paths[1])}. Completa la segunda extracción del árbol.${halfTree}`,sol],
+    meta:{type:'arbol2',r,a,con,paths,ans}};
+}
+
+/* ---------- Nivel 3: tres monedas ---------- */
+function genMonedas(){
+  const outs=[];for(const x of 'CX')for(const y of 'CX')for(const z of 'CX')outs.push(x+y+z);
+  const nC=s=>s.split('').filter(ch=>ch==='C').length;
+  const opts=[
+    ()=>{const k=pick([1,2]);return {txt:`exactamente ${k} cara${k>1?'s':''}`,f:s=>nC(s)===k,m:[{c:1,msg:'Solo has contado un orden. La cara o las caras pueden caer en monedas distintas: por ejemplo CXX, XCX y XXC.'}]};},
+    ()=>({txt:'al menos una cara',f:s=>nC(s)>=1,m:[{c:1,msg:'Has contado el caso contrario (XXX, ninguna cara).'},{c:3,msg:'«Al menos una» incluye también dos caras y tres caras.'}]}),
+    ()=>({txt:'al menos dos caras',f:s=>nC(s)>=2,m:[{c:3,msg:'«Al menos dos» incluye también las tres caras (CCC).'}]}),
+    ()=>({txt:'que las tres monedas salgan iguales',f:s=>s==='CCC'||s==='XXX',m:[{c:1,msg:'Pueden salir las tres caras o las tres cruces: son 2 casos.'}]}),
+    ()=>({txt:'ninguna cara',f:s=>nC(s)===0,m:[]})
+  ];
+  const e=pick(opts)();const fav=outs.filter(e.f);const k=fav.length;
+  const list=outs.map(s=>fav.includes(s)?`<strong>${s}</strong>`:s).join(', ');
+  const sol=`Los 8 resultados son: ${list}. Cumplen el suceso ${k} (en negrita). P = ${show(k,8)}.`;
+  return {cat:'monedas',text:`Lanzamos tres monedas. Escribimos C para cara y X para cruz. ¿Cuál es la probabilidad de sacar <strong>${e.txt}</strong>?`,
+    steps:[
+      {q:'¿Cuántos resultados posibles hay?',count:true,ans:F(8),mistakes:[{val:F(6),msg:'No se suma 2 + 2 + 2. Cada moneda multiplica por 2 los resultados: 2 · 2 · 2 = 8.'},{val:F(4),msg:'Contar «0, 1, 2 o 3 caras» da 4 resultados, pero no son igual de probables. Hay que contar las ternas: CCC, CCX, CXC…'},{val:F(3),msg:'Con tres monedas no hay solo 3 resultados. Escribe todas las ternas: CCC, CCX, CXC…'}],why:'Cada moneda tiene 2 resultados y son 3 monedas.',sol:'Hay 2 · 2 · 2 = 8 resultados.'},
+      {q:'¿Cuántos casos favorables hay?',count:true,ans:F(k),mistakes:e.m.map(x=>({val:F(x.c),msg:x.msg})),why:'Escribe las 8 ternas y marca las que cumplen el suceso.',sol:`Cumplen el suceso: ${fav.join(', ')}. Son ${k}.`},
+      {q:'¿Cuál es la probabilidad?',ans:F(k,8),mistakes:[{val:F(k,8-k),msg:MSG_ODDS}],why:'Divide los casos favorables entre 8.',sol:`P = ${show(k,8)}`}
+    ],
+    hints:['Escribe todos los resultados como ternas de letras, por ejemplo CXC (cara, cruz, cara).',`Los 8 resultados son: ${outs.join(', ')}. ¿Cuáles cumplen el suceso?`,sol],
+    meta:{type:'mon',k}};
+}
+
+/* ---------- Niveles 3 y 4: sucesos independientes ---------- */
+const PEOPLE=[['Lucía','Álvaro'],['Marta','Hugo'],['Irene','Daniel'],['Sara','Pablo'],['Nerea','Mario']];
+const ACTS=[{t:'apruebe el examen práctico de conducir'},{t:'enceste un tiro libre'},{t:'acierte la pregunta de un concurso'}];
+function genIndep(level){
+  const [A,B]=pick(PEOPLE);const act=pick(ACTS);let p=rnd(3,9),q=rnd(3,9);if(p===q)q=q>5?q-1:q+1;
+  const fp=F(p,10),fq=F(q,10),np=sub(ONE,fp),nq=sub(ONE,fq);const d=x=>decES(val(x));
+  const type=level===3?pick(['ambos','ninguno','alMenos']):pick(['alMenos','soloUno']);
+  const base=`La probabilidad de que ${A} ${act.t} es ${d(fp)}, y la de que ${B} lo consiga es ${d(fq)}. Lo que haga uno no influye en el otro: son sucesos independientes.`;
+  if(type==='ambos'){const ans=mul(fp,fq);const sol=`P(los dos) = ${d(fp)} · ${d(fq)} = ${d(ans)}`;
+    return {cat:'indep',text:`${base} ¿Cuál es la probabilidad de que <strong>lo consigan los dos</strong>?`,
+      steps:[{q:'P(los dos) =',ans,mistakes:[{val:add(fp,fq),msg:'Has sumado. Para que ocurran a la vez dos sucesos independientes, sus probabilidades se multiplican.'}],why:'Si son independientes, P(A ∩ B) = P(A) · P(B).',sol}],
+      hints:['«Los dos» es la intersección de los sucesos.','Como son independientes, multiplica las dos probabilidades.',sol],meta:{type:'i',p,q,ans}};}
+  if(type==='ninguno'){const ans=mul(np,nq);const sol=`P(no ${A}) = 1 − ${d(fp)} = ${d(np)}; P(no ${B}) = 1 − ${d(fq)} = ${d(nq)}. P(ninguno) = ${d(np)} · ${d(nq)} = ${d(ans)}.`;
+    return {cat:'indep',text:`${base} ¿Cuál es la probabilidad de que <strong>no lo consiga ninguno</strong> de los dos?`,
+      steps:[
+        {q:`Probabilidad de que ${A} no lo consiga:`,ans:np,mistakes:[{val:fp,msg:`Esa es la probabilidad de que ${A} sí lo consiga.`}],why:'Usa el suceso contrario: 1 − P.',sol:`1 − ${d(fp)} = ${d(np)}`},
+        {q:`Probabilidad de que ${B} no lo consiga:`,ans:nq,mistakes:[{val:fq,msg:`Esa es la probabilidad de que ${B} sí lo consiga.`}],why:'Usa el suceso contrario: 1 − P.',sol:`1 − ${d(fq)} = ${d(nq)}`},
+        {q:'P(ninguno) =',ans,mistakes:[{val:sub(ONE,mul(fp,fq)),msg:'Eso es 1 − P(los dos): incluye los casos en que lo consigue uno solo.'},{val:add(np,nq),msg:'Has sumado. Que fallen los dos es una intersección: se multiplica.'}],why:'Que no lo consiga ninguno es que falle uno y también el otro: multiplica.',sol:`${d(np)} · ${d(nq)} = ${d(ans)}`}
+      ],hints:['Primero calcula la probabilidad de que cada uno falle.','Fallar los dos es «falla uno y falla el otro»: multiplica.',sol],meta:{type:'i',p,q,ans}};}
+  if(type==='alMenos'){const none=mul(np,nq),ans=sub(ONE,none);const sol=`P(ninguno) = ${d(np)} · ${d(nq)} = ${d(none)}. P(al menos uno) = 1 − ${d(none)} = ${d(ans)}.`;
+    return {cat:'indep',text:`${base} ¿Cuál es la probabilidad de que <strong>lo consiga al menos uno</strong> de los dos?`,
+      steps:[
+        {q:'Empieza por el contrario. P(ninguno lo consigue) =',ans:none,mistakes:[{val:sub(ONE,mul(fp,fq)),msg:'Eso es 1 − P(los dos). «Ninguno» es que fallen los dos: (1 − p) · (1 − q).'}],why:'Que no lo consiga ninguno: multiplica las probabilidades de fallar de cada uno.',sol:`${d(np)} · ${d(nq)} = ${d(none)}`},
+        {q:'P(al menos uno) =',ans,mistakes:[{val:add(fp,fq),msg:'Sumar P(A) + P(B) cuenta dos veces el caso en que lo consiguen los dos. Usa el contrario.'},{val:mul(fp,fq),msg:'Eso es la probabilidad de que lo consigan los dos.'},{val:none,msg:'Ese es el suceso contrario (ninguno). Te falta restarlo de 1.'}],why:'«Al menos uno» es el contrario de «ninguno».',sol:`1 − ${d(none)} = ${d(ans)}`}
+      ],hints:['«Al menos uno» es el contrario de «ninguno».','Calcula P(ninguno) multiplicando las probabilidades de fallar, y réstalo de 1.',sol],meta:{type:'i',p,q,ans}};}
+  const s1=mul(fp,nq),s2=mul(np,fq),ans=add(s1,s2);
+  const sol=`Solo ${A}: ${d(fp)} · ${d(nq)} = ${d(s1)}. Solo ${B}: ${d(np)} · ${d(fq)} = ${d(s2)}. Total: ${d(s1)} + ${d(s2)} = ${d(ans)}.`;
+  return {cat:'indep',text:`${base} ¿Cuál es la probabilidad de que <strong>lo consiga solo uno</strong> de los dos?`,
+    steps:[
+      {q:`P(${A} sí y ${B} no) =`,ans:s1,mistakes:[{val:mul(fp,fq),msg:`Eso es que lo consigan los dos. Aquí ${B} tiene que fallar: usa 1 − ${d(fq)}.`}],why:`Multiplica la probabilidad de que ${A} lo consiga por la de que ${B} falle.`,sol:`${d(fp)} · ${d(nq)} = ${d(s1)}`},
+      {q:`P(${A} no y ${B} sí) =`,ans:s2,mistakes:[{val:mul(fp,fq),msg:`Eso es que lo consigan los dos. Aquí ${A} tiene que fallar.`}],why:`Multiplica la probabilidad de que ${A} falle por la de que ${B} lo consiga.`,sol:`${d(np)} · ${d(fq)} = ${d(s2)}`},
+      {q:'P(solo uno) =',ans,mistakes:[{val:sub(ONE,mul(np,nq)),msg:'Eso es «al menos uno», que incluye que lo consigan los dos.'},{val:s1,msg:'Solo has contado uno de los dos casos.'},{val:s2,msg:'Solo has contado uno de los dos casos.'},{val:mul(s1,s2),msg:'Los dos casos son caminos distintos: se suman.'}],why:'Son dos casos que no pueden darse a la vez: súmalos.',sol:`${d(s1)} + ${d(s2)} = ${d(ans)}`}
+    ],hints:[`«Solo uno» puede ser: lo consigue ${A} y ${B} no, o al revés.`,'Calcula cada caso multiplicando y luego suma los dos.',sol],meta:{type:'i',p,q,ans}};
+}
+
+/* ---------- Nivel 4: tabla de contingencia ---------- */
+const TCTX=[
+  {who:'alumnos de 4º de un instituto',rows:['Chicas','Chicos'],cols:['Hace deporte','No hace deporte'],rEv:['sea chica','sea chico'],cEv:['haga deporte','no haga deporte'],rG:['sabiendo que es chica','sabiendo que es chico'],cG:['sabiendo que hace deporte','sabiendo que no hace deporte'],rS:['chicas','chicos'],cS:['hacen deporte','no hacen deporte']},
+  {who:'alumnos de 4º A y 4º B',rows:['4º A','4º B'],cols:['Prefiere Ciencias','Prefiere Letras'],rEv:['sea de 4º A','sea de 4º B'],cEv:['prefiera Ciencias','prefiera Letras'],rG:['sabiendo que es de 4º A','sabiendo que es de 4º B'],cG:['sabiendo que prefiere Ciencias','sabiendo que prefiere Letras'],rS:['alumnos de 4º A','alumnos de 4º B'],cS:['prefieren Ciencias','prefieren Letras']},
+  {who:'socios de un club de lectura',rows:['Menores de 30','De 30 o más'],cols:['Lee en papel','Lee en digital'],rEv:['sea menor de 30 años','tenga 30 años o más'],cEv:['lea en papel','lea en digital'],rG:['sabiendo que es menor de 30 años','sabiendo que tiene 30 años o más'],cG:['sabiendo que lee en papel','sabiendo que lee en digital'],rS:['menores de 30','socios de 30 o más'],cS:['leen en papel','leen en digital']}
+];
+function ctTable(ctx,m,hl){
+  const R=[m[0][0]+m[0][1],m[1][0]+m[1][1]],Cc=[m[0][0]+m[1][0],m[0][1]+m[1][1]],N=R[0]+R[1];
+  const cell=(v,on,tot)=>`<td class="${[on?'hl':'',tot?'tot':''].join(' ').trim()}">${v}</td>`;
+  hl=hl||{};
+  let h=`<div class="tscroll"><table class="ct"><tr><th></th><th>${ctx.cols[0]}</th><th>${ctx.cols[1]}</th><th class="tot">Total</th></tr>`;
+  for(let i=0;i<2;i++)h+=`<tr><th>${ctx.rows[i]}</th>${cell(m[i][0],hl['c'+i+0])}${cell(m[i][1],hl['c'+i+1])}${cell(R[i],hl['r'+i],true)}</tr>`;
+  h+=`<tr><th class="tot">Total</th>${cell(Cc[0],hl.k0,true)}${cell(Cc[1],hl.k1,true)}${cell(N,hl.n,true)}</tr></table></div>`;
+  return h;
+}
+function genTabla(){
+  const ctx=pick(TCTX);const m=[[rnd(6,30),rnd(6,30)],[rnd(6,30),rnd(6,30)]];
+  const R=[m[0][0]+m[0][1],m[1][0]+m[1][1]],Cc=[m[0][0]+m[1][0],m[0][1]+m[1][1]],N=R[0]+R[1];
+  const i=pick([0,1]),j=pick([0,1]),x=m[i][j];const type=pick(['condR','condC','inter']);
+  const text0=`En un grupo de ${N} ${ctx.who} se ha recogido esta información:`;
+  if(type==='inter'){
+    const ans=F(x,N);const sol=`Casilla ${ctx.rows[i]} / ${ctx.cols[j]}: ${x}. Total: ${N}. P = ${show(x,N)}.`;
+    return {cat:'tabla',text:`${text0}${ctTable(ctx,m)}Elegimos uno al azar. ¿Cuál es la probabilidad de que ${ctx.rEv[i]} <strong>y</strong> ${ctx.cEv[j]}?`,
+      steps:[
+        {q:'¿Cuántos cumplen las dos cosas a la vez?',count:true,ans:F(x),mistakes:[{val:F(R[i]),msg:'Ese es el total de la fila. Busca la casilla donde se cruzan la fila y la columna.'},{val:F(Cc[j]),msg:'Ese es el total de la columna. Busca la casilla donde se cruzan la fila y la columna.'}],why:'Busca la casilla donde se cruzan la fila y la columna que te piden.',sol:`Son ${x}.`},
+        {q:'P =',ans,mistakes:[{val:F(x,R[i]),msg:`Has dividido entre el total de ${ctx.rS[i]}. Eso sería una probabilidad condicionada; aquí elegimos entre los ${N}.`},{val:F(x,Cc[j]),msg:`Has dividido entre los que ${ctx.cS[j]}. Eso sería una probabilidad condicionada; aquí elegimos entre los ${N}.`},{val:mul(F(R[i],N),F(Cc[j],N)),msg:'Multiplicar las dos probabilidades solo vale si los sucesos son independientes. Lee la casilla de la tabla.'}],why:'Es una intersección: la casilla entre el total de la tabla.',sol:`P = ${show(x,N)}`}
+      ],hints:['«Y» significa que se cumplen las dos cosas: es una casilla interior de la tabla.',`La casilla es ${x}. ¿Entre cuántos eliges?`,sol+ctTable(ctx,m,{['c'+i+j]:1,n:1})],meta:{type:'t',m,i,j,ans}};
+  }
+  if(type==='condR'){
+    const ans=F(x,R[i]);const sol=`Sabemos que ${ctx.rEv[i].replace(/^sea /,'es ').replace(/^tenga /,'tiene ')}: solo cuenta la fila «${ctx.rows[i]}», que suma ${R[i]}. De ellos, ${x} ${ctx.cS[j]}. P = ${show(x,R[i])}.`;
+    return {cat:'tabla',text:`${text0}${ctTable(ctx,m)}Elegimos uno al azar. ¿Cuál es la probabilidad de que ${ctx.cEv[j]}, <strong>${ctx.rG[i]}</strong>?`,
+      steps:[
+        {q:`¿Cuántos casos posibles quedan ahora (${ctx.rG[i]})?`,count:true,ans:F(R[i]),mistakes:[{val:F(N),msg:`Al saber que ${ctx.rG[i].replace('sabiendo que ','')}, ya no cuentan todos: solo la fila de ${ctx.rS[i]}.`},{val:F(Cc[j]),msg:'Ese es el total de una columna. La condición se refiere a la fila.'}],why:'La condición (lo que «sabemos») reduce los casos posibles a una fila.',sol:`Solo cuentan los ${R[i]} ${ctx.rS[i]}.`},
+        {q:'¿Cuántos de ellos son casos favorables?',count:true,ans:F(x),mistakes:[{val:F(Cc[j]),msg:'Ese es el total de la columna. Solo cuentan los de la fila de la condición.'}],why:'Busca en esa fila la casilla de lo que te piden.',sol:`${x} ${ctx.cS[j]}.`},
+        {q:'P =',ans,mistakes:[{val:F(x,N),msg:`Has dividido entre los ${N}. Eso es la intersección; en la condicionada solo cuentan los ${ctx.rS[i]}.`},{val:F(x,Cc[j]),msg:`Has calculado la condicionada al revés: has dividido entre los que ${ctx.cS[j]}.`}],why:'Divide los favorables entre los casos de la condición.',sol:`P = ${show(x,R[i])}`}
+      ],hints:[`«${ctx.rG[i][0].toUpperCase()+ctx.rG[i].slice(1)}» quiere decir que ya no eliges entre todos: solo entre los de esa fila.`,`La fila de ${ctx.rS[i]} suma ${R[i]}. ¿Cuántos de ellos ${ctx.cS[j]}?`,sol+ctTable(ctx,m,{['c'+i+j]:1,['r'+i]:1})],meta:{type:'t',m,i,j,ans}};
+  }
+  const ans=F(x,Cc[j]);const sol=`Sabemos que ${ctx.cG[j].replace('sabiendo que ','')}: solo cuenta la columna «${ctx.cols[j]}», que suma ${Cc[j]}. De ellos, ${x} son ${ctx.rS[i]}. P = ${show(x,Cc[j])}.`;
+  return {cat:'tabla',text:`${text0}${ctTable(ctx,m)}Elegimos uno al azar. ¿Cuál es la probabilidad de que ${ctx.rEv[i]}, <strong>${ctx.cG[j]}</strong>?`,
+    steps:[
+      {q:`¿Cuántos casos posibles quedan ahora (${ctx.cG[j]})?`,count:true,ans:F(Cc[j]),mistakes:[{val:F(N),msg:'Al saber eso, ya no cuentan todos: solo la columna de la condición.'},{val:F(R[i]),msg:'Ese es el total de una fila. La condición se refiere a la columna.'}],why:'La condición reduce los casos posibles a una columna.',sol:`Solo cuentan los ${Cc[j]} que ${ctx.cS[j]}.`},
+      {q:'¿Cuántos de ellos son casos favorables?',count:true,ans:F(x),mistakes:[{val:F(R[i]),msg:'Ese es el total de la fila. Solo cuentan los de la columna de la condición.'}],why:'Busca en esa columna la casilla de lo que te piden.',sol:`${x} son ${ctx.rS[i]}.`},
+      {q:'P =',ans,mistakes:[{val:F(x,N),msg:`Has dividido entre los ${N}. Eso es la intersección; en la condicionada solo cuenta la columna.`},{val:F(x,R[i]),msg:`Has calculado la condicionada al revés: has dividido entre los ${ctx.rS[i]}.`}],why:'Divide los favorables entre los casos de la condición.',sol:`P = ${show(x,Cc[j])}`}
+    ],hints:['Lo que va detrás de «sabiendo que» es la condición: reduce los casos posibles a una columna.',`La columna «${ctx.cols[j]}» suma ${Cc[j]}. ¿Cuántos de ellos son ${ctx.rS[i]}?`,sol+ctTable(ctx,m,{['c'+i+j]:1,['k'+j]:1})],meta:{type:'t',m,i,j,ans}};
+}
+
+/* ---------- Nivel 4: probabilidad total ---------- */
+function genTotal(){
+  const post=Math.random()<0.5;
+  if(Math.random()<0.4){
+    let r1,a1,r2,a2;do{r1=rnd(1,6);a1=rnd(1,6);r2=rnd(1,6);a2=rnd(1,6);}while(r1*(r2+a2)===r2*(r1+a1));
+    const n1=r1+a1,n2=r2+a2;const sel=pick([{txt:'Lanzamos una moneda. Si sale cara, sacamos una bola de la urna I; si sale cruz, de la urna II.',p:F(1,2),pn:[1,2],e1:'sale cara',e2:'sale cruz'},{txt:'Lanzamos un dado. Si sale 1 o 2, sacamos una bola de la urna I; si sale otro número, de la urna II.',p:F(1,3),pn:[2,6],e1:'sale 1 o 2',e2:'sale otro número'},{txt:'Lanzamos un dado. Si sale 6, sacamos una bola de la urna I; si no, de la urna II.',p:F(1,6),pn:[1,6],e1:'sale 6',e2:'no sale 6'}]);
+    const pI=sel.p,pII=sub(ONE,pI);const q1=mul(pI,F(r1,n1)),q2=mul(pII,F(r2,n2)),ans=add(q1,q2);
+    const pIIraw=[sel.pn[1]-sel.pn[0],sel.pn[1]];
+    let sol=`Urna I y roja: ${frH(...sel.pn)} · ${frH(r1,n1)} = ${fH(q1)}. Urna II y roja: ${frH(...pIIraw)} · ${frH(r2,n2)} = ${fH(q2)}. P(roja) = ${fH(q1)} + ${fH(q2)} = ${showF(ans)}.`;
+    const tree=treeSVG({c:['I','II'],c2:['R','A'],p1:[`${sel.pn[0]}/${sel.pn[1]}`,`${pIIraw[0]}/${pIIraw[1]}`],p2:[[`${r1}/${n1}`,`${a1}/${n1}`],[`${r2}/${n2}`,`${a2}/${n2}`]],hl:[0,2]})+'<p class="small">R = roja, A = azul.</p>';
+    const steps=[
+      {q:'P(urna I y roja) =',ans:q1,mistakes:[{val:F(r1,n1),msg:'Esa es la probabilidad de roja <em>dentro</em> de la urna I. Falta multiplicar por la probabilidad de elegir la urna I.'}],why:`Multiplica la probabilidad de elegir la urna I (${sel.e1}) por la de sacar roja de ella.`,sol:`${frH(...sel.pn)} · ${frH(r1,n1)} = ${showF(q1)}`},
+      {q:'P(urna II y roja) =',ans:q2,mistakes:[{val:F(r2,n2),msg:'Esa es la probabilidad de roja dentro de la urna II. Falta multiplicar por la probabilidad de elegir la urna II.'},{val:mul(pI,F(r2,n2)),msg:'Has usado la probabilidad de elegir la urna I. La urna II se elige con la probabilidad contraria.'}],why:`Multiplica la probabilidad de elegir la urna II (${sel.e2}) por la de sacar roja de ella.`,sol:`${frH(...pIIraw)} · ${frH(r2,n2)} = ${showF(q2)}`},
+      {q:'P(roja) =',ans,mistakes:[{val:F(r1+r2,n1+n2),msg:'Has juntado las dos urnas en una sola. No vale porque cada urna se elige con su propia probabilidad.'},{val:add(F(r1,n1),F(r2,n2)),msg:'Te falta multiplicar cada urna por la probabilidad de elegirla.'},{val:mul(q1,q2),msg:'Los dos caminos se suman, no se multiplican.'}],why:'La bola roja puede venir de las dos urnas: suma los dos caminos.',sol:`${fH(q1)} + ${fH(q2)} = ${showF(ans)}`}];
+    let text=`La urna I tiene ${r1} bola${r1>1?'s':''} roja${r1>1?'s':''} y ${a1} azul${a1>1?'es':''}. La urna II tiene ${r2} roja${r2>1?'s':''} y ${a2} azul${a2>1?'es':''}. ${sel.txt} ¿Cuál es la probabilidad de que la bola sea <strong>roja</strong>?`;
+    let fin=ans;
+    if(post){const b=F(q1.n*ans.d,q1.d*ans.n);fin=b;text+=' Si la bola ha salido roja, ¿cuál es la probabilidad de que venga de la <strong>urna I</strong>?';
+      steps.push({q:'P(I/roja) =',ans:b,mistakes:[{val:q1,msg:'Eso es P(I ∩ roja). Para la condicionada falta dividir entre P(roja).'},{val:pI,msg:'Esa es la probabilidad de elegir la urna I antes de saber el color. Saber que salió roja cambia esa probabilidad.'},{val:F(r1,n1),msg:'Eso es P(roja/I), la condicionada al revés.'}],why:'Es una probabilidad condicionada: P(I/roja) = P(I ∩ roja) / P(roja).',sol:`P(I/roja) = ${fH(q1)} : ${fH(ans)} = ${showF(b)}`});
+      sol+=` P(I/roja) = ${fH(q1)} : ${fH(ans)} = ${showF(b)}.`;}
+    return {cat:'total',text,steps,
+      hints:['Dibuja un árbol: primero qué urna se elige, después el color de la bola.',`Las ramas de la primera etapa son ${frH(...sel.pn)} (urna I) y ${frH(...pIIraw)} (urna II). Hay dos caminos que acaban en roja.`,sol+tree],
+      meta:{type:'tot',r1,a1,r2,a2,p:pI,post,ans:fin}};
+  }
+  const k=pick([2,3]);const W=k===2?pick([[55,45],[60,40],[65,35],[70,30],[75,25]]):pick([[50,35,15],[40,35,25],[45,30,25],[20,30,50],[30,50,20]]);
+  const D=[];const pool=[1,2,3,4,5,6,8];while(D.length<k){const v=pick(pool);if(!D.includes(v))D.push(v);}
+  const L=['A','B','C'].slice(0,k);const d=x=>decES(val(x),5);
+  const fw=W.map(w=>F(w,100)),fd=D.map(x=>F(x,100)),q=fw.map((w,i)=>mul(w,fd[i]));let ans=q[0];for(let i=1;i<k;i++)ans=add(ans,q[i]);
+  const lista=L.map((l,i)=>`la ${l} el ${W[i]} %`).join(', ').replace(/, ([^,]*)$/,' y $1');
+  const defs=L.map((l,i)=>`el ${D[i]} % de las de ${l}`).join(', ').replace(/, ([^,]*)$/,' y $1');
+  let text=`Una fábrica tiene ${k===2?'dos':'tres'} máquinas, ${L.join(', ').replace(/, ([^,]*)$/,' y $1')}. De todas las piezas, ${lista}. Salen defectuosas ${defs}. Elegimos una pieza al azar. ¿Cuál es la probabilidad de que sea <strong>defectuosa</strong>?`;
+  const steps=L.map((l,i)=>({q:`P(máquina ${l} y defectuosa) =`,ans:q[i],mistakes:[{val:fd[i],msg:`Esa es la probabilidad de defecto dentro de la máquina ${l}. Falta multiplicar por la parte de piezas que hace ${l}.`}],why:`Multiplica ${d(fw[i])} (piezas de ${l}) por ${d(fd[i])} (defectuosas de ${l}).`,sol:`${d(fw[i])} · ${d(fd[i])} = ${d(q[i])}`}));
+  let sumD=fd[0];for(let i=1;i<k;i++)sumD=add(sumD,fd[i]);
+  steps.push({q:'P(defectuosa) =',ans,mistakes:[{val:F(D.reduce((x,y)=>x+y,0),100*k),msg:'Has hecho la media de los porcentajes, pero las máquinas no hacen la misma cantidad de piezas. Cada rama se multiplica por su peso.'},{val:sumD,msg:'Te falta multiplicar cada máquina por la parte de piezas que fabrica.'}].concat(q.map(x=>({val:x,msg:'Solo has contado un camino. La pieza defectuosa puede venir de cualquier máquina.'}))),why:'Una pieza defectuosa puede venir de cualquier máquina: suma todos los caminos.',sol:`${q.map(d).join(' + ')} = ${d(ans)}`});
+  let sol=L.map((l,i)=>`Máquina ${l} y defectuosa: ${d(fw[i])} · ${d(fd[i])} = ${d(q[i])}.`).join(' ')+` P(defectuosa) = ${q.map(d).join(' + ')} = ${d(ans)}, es decir, un ${pct(ans)}.`;
+  let fin=ans;
+  if(post){const i=pick(range(0,k-1));const b=F(q[i].n*ans.d,q[i].d*ans.n);fin=b;
+    text+=` Si la pieza elegida es defectuosa, ¿cuál es la probabilidad de que la haya fabricado la máquina <strong>${L[i]}</strong>?`;
+    steps.push({q:`P(${L[i]}/defectuosa) =`,ans:b,mistakes:[{val:q[i],msg:`Eso es P(${L[i]} ∩ defectuosa). Para la condicionada falta dividir entre P(defectuosa).`},{val:fw[i],msg:`Esa es la parte de piezas que hace ${L[i]}. Saber que la pieza es defectuosa cambia esa probabilidad.`},{val:fd[i],msg:`Eso es P(defectuosa/${L[i]}), la condicionada al revés.`}],why:`P(${L[i]}/defectuosa) = P(${L[i]} ∩ defectuosa) / P(defectuosa).`,sol:`${d(q[i])} : ${d(ans)} = ${showF(b)}`});
+    sol+=` P(${L[i]}/defectuosa) = ${d(q[i])} : ${d(ans)} = ${showF(b)}.`;}
+  const tree=treeSVG({c:L,c2:['D','N'],p1:fw.map(d),p2:fd.map(x=>[d(x),d(sub(ONE,x))]),hl:L.map((_,i)=>2*i)})+'<p class="small">D = defectuosa, N = no defectuosa.</p>';
+  return {cat:'total',text,steps,
+    hints:['Dibuja un árbol: primero la máquina, después si la pieza es defectuosa o no. Pasa los porcentajes a decimales.',`Las ramas de la primera etapa son ${fw.map(d).join(', ')}. Hay ${k} caminos que acaban en «defectuosa».`,sol+tree],
+    meta:{type:'maq',W,D,post,ans:fin}};
+}
+
+/* ---------- Nivel 4: condicionada e independencia con datos ---------- */
+function genCondNum(){
+  const indep=Math.random()<0.45;let a,b,c;
+  if(indep){a=rnd(2,8)*10;b=pick([20,40,50,60,80]);c=a*b/100;}
+  else{do{a=rnd(20,70);b=rnd(20,70);c=rnd(5,Math.min(a,b)-5);}while(a*b===c*100||a+b-c>95);}
+  const ctx=pick(UCTX);const d=x=>decES(val(x),4);const fa=F(a,100),fb=F(b,100),fc=F(c,100),fu=F(a+b-c,100);
+  const cond=F(c,b);const extra=Math.random()<0.5;
+  const steps=[
+    {q:'P(A/B) =',ans:cond,mistakes:[{val:fc,msg:'Eso es P(A ∩ B). Para la condicionada hay que dividir entre P(B).'},{val:F(c,a),msg:'Has dividido entre P(A): eso es P(B/A), la condicionada al revés.'}],why:'P(A/B) = P(A ∩ B) / P(B).',sol:`P(A/B) = ${d(fc)} : ${d(fb)} = ${showF(cond)}`},
+    {q:'¿Son A y B independientes?',choice:{opts:['Sí, son independientes','No, no son independientes'],ans:indep?0:1},
+      why:indep?`P(A/B) = ${showF(cond)} coincide con P(A) = ${d(fa)}: saber que ha ocurrido B no cambia la probabilidad de A.`:`P(A/B) = ${showF(cond)} no coincide con P(A) = ${d(fa)}. También lo ves con el producto: P(A) · P(B) = ${d(mul(fa,fb))}, que no es P(A ∩ B) = ${d(fc)}.`,
+      sol:indep?`Sí: P(A/B) = P(A) = ${d(fa)} (y P(A) · P(B) = ${d(mul(fa,fb))} = P(A ∩ B)).`:`No: P(A/B) = ${showF(cond)} y P(A) = ${d(fa)} son distintas.`}];
+  let sol=`P(A/B) = ${d(fc)} : ${d(fb)} = ${showF(cond)}. ${steps[1].sol}`;
+  if(extra){const num=sub(ONE,fu),den=sub(ONE,fb),r=F(num.n*den.d,num.d*den.n);
+    steps.push({q:'P(<span class="ov">A</span>/<span class="ov">B</span>) =',ans:r,mistakes:[{val:num,msg:'Eso es P(<span class="ov">A</span> ∩ <span class="ov">B</span>). Falta dividir entre P(<span class="ov">B</span>).'},{val:sub(ONE,cond),msg:'P(<span class="ov">A</span>/<span class="ov">B</span>) no es 1 − P(A/B). Usa la definición con De Morgan.'}],why:'P(<span class="ov">A</span>/<span class="ov">B</span>) = P(<span class="ov">A</span> ∩ <span class="ov">B</span>) / P(<span class="ov">B</span>), y P(<span class="ov">A</span> ∩ <span class="ov">B</span>) = 1 − P(A ∪ B).',sol:`P(A ∪ B) = ${d(fu)}; P(<span class="ov">A</span> ∩ <span class="ov">B</span>) = 1 − ${d(fu)} = ${d(num)}; P(<span class="ov">B</span>) = ${d(den)}. P(<span class="ov">A</span>/<span class="ov">B</span>) = ${d(num)} : ${d(den)} = ${showF(r)}`});
+    sol+=` ${steps[2].sol}.`;}
+  return {cat:'cond',text:`Elegimos al azar ${ctx.who}. Sea A = «que ${ctx.A}» y B = «que ${ctx.B}». Sabemos que P(A) = ${d(fa)}, P(B) = ${d(fb)} y P(A ∩ B) = ${d(fc)}.${extra?' Calcula P(A/B), di si A y B son independientes y calcula P(<span class="ov">A</span>/<span class="ov">B</span>).':' Calcula P(A/B) y di si A y B son independientes.'}`,
+    steps,hints:['La condicionada se calcula como P(A/B) = P(A ∩ B) / P(B). Para la independencia, compara P(A/B) con P(A).',`P(A/B) = ${d(fc)} : ${d(fb)}. Después compáralo con P(A) = ${d(fa)}.`,sol],
+    meta:{type:'cond',a,b,c,indep}};
+}
+
+/* ---------- Combinatoria ---------- */
+const fact=n=>{let r=1;for(let i=2;i<=n;i++)r*=i;return r;};
+const Vf=(m,n)=>{let r=1;for(let i=0;i<n;i++)r*=m-i;return r;};
+const Cf=(m,n)=>Vf(m,n)/fact(n);
+const TIPOS=['Variaciones (sin repetición)','Variaciones con repetición','Permutaciones','Permutaciones con repetición','Combinaciones'];
+const FEAT=[{todos:false,orden:true,rep:false},{todos:false,orden:true,rep:true},{todos:true,orden:true,rep:false},{todos:true,orden:true,rep:true},{todos:false,orden:false,rep:false}];
+const prod=(m,n)=>range(0,n-1).map(i=>m-i).join(' · ');
+const WORDS_P=['LIBRO','MESA','PLUMA','CAMINO','NUBE','TIGRE'];
+const WORDS_PR=['CASA','PERRO','BANANA','TOMATE','LLAMA','PAPEL','CARRO','ROSARIO','MAÑANA'];
+function letterCounts(w){const c={};for(const ch of w)c[ch]=(c[ch]||0)+1;return c;}
+const COMB_CTX=[
+  ()=>{const m=rnd(6,12);return {t:0,m,n:3,text:`En una carrera participan ${m} corredores. ¿De cuántas formas distintas pueden repartirse las medallas de oro, plata y bronce?`,orden:'no es lo mismo ganar el oro que el bronce',todos:`solo suben al podio 3 de los ${m}`,rep:'un corredor no puede ganar dos medallas'};},
+  ()=>{const m=rnd(18,28);return {t:0,m,n:3,text:`En una clase de ${m} alumnos hay que elegir delegado, subdelegado y secretario. ¿De cuántas formas se puede hacer?`,orden:'no es lo mismo ser delegado que secretario',todos:`solo se eligen 3 de los ${m}`,rep:'una persona no puede tener dos cargos'};},
+  ()=>{const m=rnd(5,9),n=pick([3,4]);return {t:0,m,n,text:`Con las cifras del 1 al ${m}, ¿cuántos números de ${n} cifras <strong>distintas</strong> puedes formar?`,orden:'123 y 321 son números distintos',todos:`usas ${n} de las ${m} cifras`,rep:'las cifras no se pueden repetir'};},
+  ()=>{const n=rnd(3,6);return {t:1,m:10,n,text:`Un candado tiene una clave de ${n} cifras, cada una del 0 al 9. ¿Cuántas claves distintas hay?`,orden:'123 y 321 son claves distintas',todos:`no se trata de ordenar las 10 cifras: hay ${n} posiciones`,rep:'una cifra puede repetirse, como en 007'};},
+  ()=>{const n=rnd(4,8);return {t:1,m:3,n,text:`En una quiniela de ${n} partidos se pone 1, X o 2 en cada partido. ¿Cuántas quinielas distintas se pueden rellenar?`,orden:'no es lo mismo poner 1 en el primer partido que en el segundo',todos:`no se ordenan los 3 signos: se elige uno para cada uno de los ${n} partidos`,rep:'el mismo signo puede salir en varios partidos'};},
+  ()=>{const m=rnd(4,7),n=rnd(2,4);return {t:1,m,n,text:`Con las cifras del 1 al ${m}, ¿cuántos números de ${n} cifras puedes formar si las cifras <strong>se pueden repetir</strong>?`,orden:'12 y 21 son números distintos',todos:`hay ${n} posiciones y ${m} cifras para cada una`,rep:'el enunciado permite repetir cifras'};},
+  ()=>{const n=rnd(4,7);return {t:2,m:n,n,text:`¿De cuántas formas pueden sentarse ${n} amigos en ${n} butacas seguidas del cine?`,orden:'cambia quién se sienta en cada butaca',todos:'se sientan todos los amigos',rep:'cada amigo ocupa una sola butaca'};},
+  ()=>{const w=pick(WORDS_P),n=w.length;return {t:2,m:n,n,word:w,text:`¿Cuántas ordenaciones distintas (tengan sentido o no) puedes hacer con las letras de la palabra <strong>${w}</strong>?`,orden:'cada orden de las letras es una palabra distinta',todos:'se usan todas las letras',rep:'todas las letras son distintas'};},
+  ()=>{const w=pick(WORDS_PR);return {t:3,m:w.length,n:w.length,word:w,text:`¿Cuántas ordenaciones distintas (tengan sentido o no) puedes hacer con las letras de la palabra <strong>${w}</strong>?`,orden:'cada orden de las letras es una palabra distinta',todos:'se usan todas las letras',rep:'hay letras repetidas, y cambiarlas entre sí no da una palabra nueva'};},
+  ()=>{const r=rnd(2,4),a=rnd(2,4);return {t:3,m:r+a,n:r+a,reps:[r,a],text:`Tienes ${r} bolas rojas iguales y ${a} bolas azules iguales. ¿De cuántas formas distintas puedes colocarlas en fila?`,orden:'importa en qué posición queda cada color',todos:'se colocan todas las bolas',rep:'las bolas del mismo color son iguales: cambiarlas entre sí no da una fila nueva'};},
+  ()=>{const m=rnd(6,12),n=rnd(2,4);return {t:4,m,n,text:`De un grupo de ${m} alumnos hay que elegir ${n} para una comisión, sin cargos. ¿Cuántas comisiones distintas se pueden formar?`,orden:'una comisión con Ana y Luis es la misma que con Luis y Ana',todos:`solo se eligen ${n} de los ${m}`,rep:'una persona no puede estar dos veces'};},
+  ()=>{const m=rnd(6,10);return {t:4,m,n:3,text:`Una pizzería ofrece ${m} ingredientes y te deja elegir 3 distintos. ¿Cuántas pizzas diferentes puedes pedir?`,orden:'jamón, queso y champiñón es la misma pizza en cualquier orden',todos:`solo eliges 3 de los ${m}`,rep:'los 3 ingredientes son distintos'};},
+  ()=>{const m=rnd(5,10);return {t:4,m,n:2,text:`${m} amigos se saludan dándose la mano, una vez cada pareja. ¿Cuántos apretones de manos hay?`,orden:'que Ana salude a Luis es lo mismo que Luis a Ana',todos:'cada saludo es entre 2 personas',rep:'nadie se saluda a sí mismo'};}
+];
+function combValue(e){
+  if(e.t===0)return Vf(e.m,e.n);if(e.t===1)return Math.pow(e.m,e.n);if(e.t===2)return fact(e.n);
+  if(e.t===3){const reps=e.reps||Object.values(letterCounts(e.word));return reps.reduce((x,k)=>x/fact(k),fact(e.n));}
+  return Cf(e.m,e.n);
+}
+function combFormula(e,v){
+  if(e.t===0)return `V<sub>${e.m},${e.n}</sub> = ${prod(e.m,e.n)} = ${fmtN(v)}`;
+  if(e.t===1)return `VR<sub>${e.m},${e.n}</sub> = ${e.m}<sup>${e.n}</sup> = ${fmtN(v)}`;
+  if(e.t===2)return `P<sub>${e.n}</sub> = ${e.n}! = ${prod(e.n,e.n)} = ${fmtN(v)}`;
+  if(e.t===3){const reps=e.reps||Object.values(letterCounts(e.word)).filter(k=>k>1);const rr=e.reps||Object.values(letterCounts(e.word));
+    const note=e.word?` (${Object.entries(letterCounts(e.word)).filter(x=>x[1]>1).map(x=>`la ${x[0]} se repite ${x[1]} veces`).join(', ')})`:'';
+    return `Pr<sub>${e.n}</sub><sup>${rr.join(',')}</sup> = ${frH(e.n+'!',reps.map(k=>k+'!').join(' · '))} = ${frH(fact(e.n),reps.map(fact).join(' · '))} = ${fmtN(v)}${note}`;}
+  return `C<sub>${e.m},${e.n}</sub> = ${frH(e.m+'!',e.n+'! · '+(e.m-e.n)+'!')} = ${frH(prod(e.m,e.n),prod(e.n,e.n))} = ${fmtN(v)}`;
+}
+function genComb(){
+  const e=pick(COMB_CTX)();const v=combValue(e);const t=e.t;
+  const msgFor=i=>{const a=FEAT[t],b=FEAT[i];
+    if(a.orden!==b.orden)return a.orden?`Aquí sí importa el orden: ${e.orden}.`:`Aquí no importa el orden: ${e.orden}. Si el orden no importa, son combinaciones.`;
+    if(a.todos!==b.todos)return a.todos?`Aquí entran todos los elementos (${e.todos}), así que son permutaciones.`:`Aquí no entran todos los elementos: ${e.todos}.`;
+    return a.rep?`Aquí sí hay repetición: ${e.rep}.`:`Aquí no hay repetición: ${e.rep}.`;};
+  const ms=[];const add2=(val,msg)=>{if(val!==v&&Number.isInteger(val)&&val>0)ms.push({val:F(val),msg});};
+  if(t===0){add2(Math.pow(e.m,e.n),'Ese resultado sería con repetición. Aquí no se repite, así que cada factor es uno menos: m · (m − 1) · …');add2(Cf(e.m,e.n),'Has dividido entre n!: eso es si no importa el orden, y aquí sí importa.');add2(e.m*e.n,'No se multiplica m por n. Son n factores que van bajando de uno en uno desde m.');add2(Vf(e.m,e.n+1),'Te sobra un factor. El último es m − n + 1.');add2(Vf(e.m,e.n-1),'Te falta un factor. Tiene que haber n factores, hasta m − n + 1.');}
+  if(t===1){add2(Math.pow(e.n,e.m),'Has cambiado la base y el exponente. En VR<sub>m,n</sub> = m<sup>n</sup>, la base es el número de opciones para cada posición y el exponente el número de posiciones.');add2(Vf(e.m,e.n),'Ese resultado sería sin repetición. Aquí cada posición tiene todas las opciones.');add2(e.m*e.n,'No se multiplica m por n: cada una de las n posiciones multiplica por m.');}
+  if(t===2){add2(e.n*(e.n+1)/2,'Los factores se multiplican, no se suman.');add2(e.n,'Hay muchas más ordenaciones: el primero tiene n opciones, el segundo n − 1, etc.');}
+  if(t===3){add2(fact(e.n),'Eso sería si todos los elementos fueran distintos. Hay que dividir entre el factorial de cada repetición.');}
+  if(t===4){add2(Vf(e.m,e.n),`Eso sería si importara el orden. Hay que dividir entre ${e.n}! porque cada grupo se puede ordenar de ${fact(e.n)} formas.`);add2(e.m*e.n,'No se multiplica m por n. Usa el número combinatorio.');}
+  const why=`Hazte las preguntas: ¿importa el orden? ¿entran todos los elementos? ¿hay repetición?`;
+  const sol1=`Importa el orden: ${FEAT[t].orden?'sí':'no'} (${e.orden}). ${t===4?'':`Entran todos: ${FEAT[t].todos?'sí':'no'} (${e.todos}). `}Repetición: ${FEAT[t].rep?'sí':'no'} (${e.rep}). Son <strong>${TIPOS[t].toLowerCase()}</strong>.`;
+  const f=combFormula(e,v);
+  return {cat:'comb',text:e.text,steps:[
+      {q:'¿Qué tipo de agrupación es?',choice:{opts:TIPOS,ans:t,msgs:TIPOS.map((_,i)=>msgFor(i))},why,sol:sol1},
+      {q:'¿Cuántas hay? Escribe el número.',count:true,ans:F(v),mistakes:ms,why:`Aplica la fórmula de las ${TIPOS[t].toLowerCase()}.`,sol:f}],
+    hints:['Usa las preguntas del diagrama: ¿importa el orden? ¿entran todos los elementos? ¿se pueden repetir?',`Son ${TIPOS[t].toLowerCase()}${t===3?'':`, con m = ${e.m}${t===2?'':` y n = ${e.n}`}`}.`,sol1+' '+f],
+    meta:{type:'comb',e,v}};
+}
+function genCombProb(){
+  const kind=pick(['comite','par','clave','letra']);
+  if(kind==='comite'){
+    const g=rnd(4,6),b=rnd(3,5),n=g+b;const two=Math.random()<0.5;
+    const tot=Cf(n,3),fav=two?Cf(g,2)*b:Cf(g,3);
+    const favTxt=two?`C<sub>${g},2</sub> · ${b} = ${Cf(g,2)} · ${b} = ${fav}`:`C<sub>${g},3</sub> = ${fav}`;
+    const sol=`Casos posibles: C<sub>${n},3</sub> = ${tot}. Casos favorables: ${favTxt}. P = ${show(fav,tot)}.`;
+    return {cat:'combprob',text:`En un grupo hay ${g} chicas y ${b} chicos. Se eligen 3 personas al azar para una comisión. ¿Cuál es la probabilidad de que ${two?'haya <strong>exactamente 2 chicas</strong>':'las tres sean <strong>chicas</strong>'}?`,
+      steps:[
+        {q:'¿Cuántas comisiones posibles hay (casos posibles)?',count:true,ans:F(tot),mistakes:[{val:F(Vf(n,3)),msg:'En una comisión sin cargos no importa el orden: son combinaciones, no variaciones.'},{val:F(n*3),msg:`No se multiplica ${n} por 3. Usa C<sub>${n},3</sub>.`}],why:`Elegir 3 personas de ${n} sin importar el orden: combinaciones.`,sol:`C<sub>${n},3</sub> = ${tot}`},
+        {q:'¿Cuántas cumplen la condición (casos favorables)?',count:true,ans:F(fav),mistakes:two?[{val:F(Cf(g,2)),msg:`Has elegido las 2 chicas, pero falta elegir el chico: hay ${b} opciones para él.`},{val:F(Vf(g,2)*b),msg:'Al elegir las chicas no importa el orden: usa combinaciones.'}]:[{val:F(Vf(g,3)),msg:'No importa el orden: usa combinaciones.'}],why:two?'Elige 2 chicas de las que hay y, por el principio de multiplicación, 1 chico.':'Elige las 3 personas solo entre las chicas.',sol:favTxt},
+        {q:'P =',ans:F(fav,tot),mistakes:[{val:F(fav,tot-fav),msg:MSG_ODDS}],why:'Regla de Laplace: favorables entre posibles.',sol:`P = ${show(fav,tot)}`}],
+      hints:['Cuenta con combinaciones, porque en una comisión no importa el orden. Después aplica Laplace.',`Casos posibles: C<sub>${n},3</sub>. ${two?'Para los favorables, elige 2 chicas y 1 chico y multiplica.':'Para los favorables, elige 3 entre las chicas.'}`,sol],meta:{type:'cp',tot,fav,g,b,two}};
+  }
+  if(kind==='par'){
+    const m=rnd(5,9),e=Math.floor(m/2);const tot=Vf(m,3),fav=e*Vf(m-1,2);
+    const sol=`Casos posibles: V<sub>${m},3</sub> = ${prod(m,3)} = ${tot}. Para que sea par, la última cifra es par (${e} opciones) y las otras dos se eligen entre las ${m-1} cifras que quedan: ${e} · V<sub>${m-1},2</sub> = ${e} · ${Vf(m-1,2)} = ${fav}. P = ${show(fav,tot)}.`;
+    return {cat:'combprob',text:`Con las cifras del 1 al ${m} formamos al azar un número de 3 cifras distintas. ¿Cuál es la probabilidad de que sea <strong>par</strong>?`,
+      steps:[
+        {q:'¿Cuántos números posibles hay?',count:true,ans:F(tot),mistakes:[{val:F(Math.pow(m,3)),msg:'Las cifras son distintas: no se pueden repetir. Usa variaciones sin repetición.'},{val:F(Cf(m,3)),msg:'En un número sí importa el orden de las cifras: son variaciones.'}],why:`Importa el orden y no se repite: V<sub>${m},3</sub>.`,sol:`V<sub>${m},3</sub> = ${prod(m,3)} = ${tot}`},
+        {q:'¿Cuántos son pares?',count:true,ans:F(fav),mistakes:[{val:F(e*Math.pow(m-1,2)),msg:'Las otras dos cifras tampoco se pueden repetir: usa V, no VR.'},{val:F(e),msg:'Esas son las opciones para la última cifra. Falta multiplicar por las formas de elegir las otras dos.'}],why:'Empieza por la última cifra, que tiene que ser par. Después elige las otras dos con las cifras que quedan.',sol:`${e} · V<sub>${m-1},2</sub> = ${fav}`},
+        {q:'P =',ans:F(fav,tot),mistakes:[{val:F(fav,tot-fav),msg:MSG_ODDS}],why:'Regla de Laplace.',sol:`P = ${show(fav,tot)}`}],
+      hints:['Cuenta primero todos los números posibles y después los pares. Fíjate en la última cifra.',`Hay ${e} cifras pares entre 1 y ${m}. La última cifra tiene que ser una de ellas.`,sol],meta:{type:'cpar',m,tot,fav}};
+  }
+  if(kind==='clave'){
+    const n=rnd(3,4);const tot=Math.pow(10,n),dist=Vf(10,n);const rep=Math.random()<0.5;const fav=rep?tot-dist:dist;
+    const sol=`Casos posibles: VR<sub>10,${n}</sub> = 10<sup>${n}</sup> = ${fmtN(tot)}. Sin cifras repetidas: V<sub>10,${n}</sub> = ${prod(10,n)} = ${fmtN(dist)}.${rep?` Con alguna repetida: ${fmtN(tot)} − ${fmtN(dist)} = ${fmtN(fav)}.`:''} P = ${show(fav,tot)}.`;
+    return {cat:'combprob',text:`Un candado tiene una clave de ${n} cifras (del 0 al 9) elegida al azar. ¿Cuál es la probabilidad de que la clave tenga ${rep?'<strong>al menos una cifra repetida</strong>':'<strong>todas las cifras distintas</strong>'}?`,
+      steps:[
+        {q:'¿Cuántas claves posibles hay?',count:true,ans:F(tot),mistakes:[{val:F(dist),msg:'En el total de claves las cifras sí se pueden repetir: VR, no V.'}],why:`Cada una de las ${n} posiciones tiene 10 opciones.`,sol:`VR<sub>10,${n}</sub> = ${fmtN(tot)}`},
+        ...(rep?[{q:'¿Cuántas tienen todas las cifras distintas?',count:true,ans:F(dist),mistakes:[{val:F(tot),msg:'Ese es el total. Sin repetir, cada posición tiene una opción menos que la anterior.'}],why:`Sin repetición: V<sub>10,${n}</sub>.`,sol:`V<sub>10,${n}</sub> = ${prod(10,n)} = ${fmtN(dist)}`}]:[]),
+        {q:rep?'¿Cuántas tienen al menos una cifra repetida?':'¿Cuántas tienen todas las cifras distintas?',count:true,ans:F(fav),mistakes:rep?[{val:F(dist),msg:'Esas son las que no tienen ninguna repetida. Réstalas del total.'}]:[{val:F(tot-dist),msg:'Esas son las que tienen alguna cifra repetida.'}],why:rep?'Es más fácil contar el contrario (todas distintas) y restarlo del total.':`Sin repetición: V<sub>10,${n}</sub>.`,sol:rep?`${fmtN(tot)} − ${fmtN(dist)} = ${fmtN(fav)}`:`V<sub>10,${n}</sub> = ${fmtN(dist)}`},
+        {q:'P =',ans:F(fav,tot),mistakes:[{val:F(tot-fav,tot),msg:'Has calculado la probabilidad del caso contrario.'}],why:'Regla de Laplace.',sol:`P = ${show(fav,tot)}`}],
+      hints:['Los casos posibles son variaciones con repetición. Los de cifras distintas, variaciones sin repetición.',rep?'«Al menos una repetida» es el contrario de «todas distintas»: cuenta estas y réstalas del total.':`Casos posibles: 10<sup>${n}</sup>.`,sol],meta:{type:'cclave',n,rep,tot,fav}};
+  }
+  const w=pick(WORDS_P),n=w.length;const L=w[rnd(0,n-1)];const tot=fact(n),fav=fact(n-1);
+  const sol=`Casos posibles: P<sub>${n}</sub> = ${n}! = ${tot}. Si la ${L} va la primera, se ordenan las otras ${n-1} letras: P<sub>${n-1}</sub> = ${fav}. P = ${show(fav,tot)}.`;
+  return {cat:'combprob',text:`Ordenamos al azar las letras de la palabra <strong>${w}</strong>. ¿Cuál es la probabilidad de que la ordenación <strong>empiece por ${L}</strong>?`,
+    steps:[
+      {q:'¿Cuántas ordenaciones posibles hay?',count:true,ans:F(tot),mistakes:[{val:F(n),msg:`Hay ${n} letras, pero muchas más formas de ordenarlas: ${n}!.`}],why:`Permutaciones de ${n} letras distintas.`,sol:`P<sub>${n}</sub> = ${tot}`},
+      {q:`¿Cuántas empiezan por ${L}?`,count:true,ans:F(fav),mistakes:[{val:F(1),msg:`Fijada la ${L} delante, las otras ${n-1} letras se pueden ordenar de muchas formas.`}],why:`Fija la ${L} en el primer lugar y ordena las demás.`,sol:`P<sub>${n-1}</sub> = ${fav}`},
+      {q:'P =',ans:F(fav,tot),mistakes:[{val:F(fav,tot-fav),msg:MSG_ODDS}],why:'Regla de Laplace.',sol:`P = ${show(fav,tot)}`}],
+    hints:['Los casos posibles son permutaciones de todas las letras.',`Si la ${L} está fija delante, quedan ${n-1} letras para ordenar.`,sol],meta:{type:'cletra',n,tot,fav}};
+}
+
+const POOLS={
+  C:[['combA',genComb],['combB',genComb],['combP',genCombProb]],
+  1:[['dado',genDado],['urna',genUrna],['baraja',genBaraja]],
+  2:[['barU',genBarajaUnion],['dos',genDosDados],['un2',()=>genUnionNum(2)]],
+  3:[['arb3',()=>genArbol(3)],['mon',genMonedas],['ind3',()=>genIndep(3)]],
+  4:[['tabla',genTabla],['total',genTotal],['arb4',()=>genArbol(4)],['un4',()=>genUnionNum(4)],['ind4',()=>genIndep(4)],['cond',genCondNum],['cond2',genCondNum],['combP4',genCombProb]]
+};
+// END-LOGIC
+</script>
+
+<script>
+/* ================= INTERFAZ ================= */
+const INDEX_URL='./'; // enlace al índice "Apuntes de Jaime"
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const STORE='jaime-probabilidad-v1';
+function load(){try{const s=localStorage.getItem(STORE);return s?JSON.parse(s):{sessions:[],cats:{}};}catch(e){return {sessions:[],cats:{}};}}
+function save(d){try{localStorage.setItem(STORE,JSON.stringify(d));}catch(e){}}
+
+if(INDEX_URL){$('#indexLink').href=INDEX_URL;$('#crumb').hidden=false;}
+
+/* Pestañas */
+function showTab(id){
+  for(const t of $$('.tab')){const on=t.getAttribute('aria-controls')===id;t.setAttribute('aria-selected',on);}
+  for(const p of $$('main>.panel'))p.hidden=p.id!==id;
+  try{sessionStorage.setItem('jaime-prob-tab',id);}catch(e){}
+}
+for(const t of $$('.tab'))t.addEventListener('click',()=>showTab(t.getAttribute('aria-controls')));
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){showTab('aprende');const el=document.getElementById(g.dataset.go);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  const tb=e.target.closest('[data-tab]');if(tb){showTab(tb.dataset.tab);window.scrollTo({top:0});}
+});
+try{const t=sessionStorage.getItem('jaime-prob-tab');if(t&&document.getElementById(t))showTab(t);}catch(e){}
+
+/* Ejemplos resueltos paso a paso */
+for(const w of $$('[data-worked]')){
+  const items=Array.from(w.querySelectorAll('ol>li'));items.forEach((li,i)=>{if(i>0)li.hidden=true;});
+  const nx=w.querySelector('[data-next]'),al=w.querySelector('[data-all]');
+  const upd=()=>{const left=items.filter(li=>li.hidden).length;nx.disabled=left===0;al.disabled=left===0;nx.textContent=left===0?'Ejemplo completo':'Siguiente paso';};
+  nx.addEventListener('click',()=>{const h=items.find(li=>li.hidden);if(h)h.hidden=false;upd();});
+  al.addEventListener('click',()=>{items.forEach(li=>li.hidden=false);upd();});upd();
+}
+$('#exTree').innerHTML=treeSVG({c:['R','A'],p1:['4/6','2/6'],p2:[['3/5','2/5'],['4/5','1/5']],hl:[1,2]});
+
+/* Diagrama: ¿qué fórmula uso? */
+const FLOW={
+  q1:{q:'¿Importa el orden?',si:'q2',no:'C'},
+  q2:{q:'¿Entran todos los elementos?',si:'q3',no:'q4'},
+  q3:{q:'¿Hay elementos repetidos (letras iguales, bolas del mismo color…)?',si:'Pr',no:'P'},
+  q4:{q:'¿Se puede repetir un mismo elemento?',si:'VR',no:'V'}
+};
+const FLOW_RES={
+  V:['Variaciones (sin repetición)','V<sub>m,n</sub> = m · (m − 1) · … · (m − n + 1)','Podio de 3 entre 8 corredores: V<sub>8,3</sub> = 8 · 7 · 6 = 336.'],
+  VR:['Variaciones con repetición','VR<sub>m,n</sub> = m<sup>n</sup>','Claves de 4 cifras: VR<sub>10,4</sub> = 10<sup>4</sup> = 10 000.'],
+  P:['Permutaciones','P<sub>n</sub> = n!','Ordenar 5 libros: P<sub>5</sub> = 5! = 120.'],
+  Pr:['Permutaciones con repetición','Pr<sub>n</sub><sup>a,b,…</sup> = n! / (a! · b! · …)','Ordenaciones de CASA: 4! / 2! = 12.'],
+  C:['Combinaciones','C<sub>m,n</sub> = m! / (n! · (m − n)!)','Elegir 3 de 6 para una comisión: C<sub>6,3</sub> = 20.']
+};
+let flowPath=[];
+function drawFlow(){
+  const cur=flowPath.length?flowPath[flowPath.length-1].next:'q1';
+  $('#flowPath').innerHTML=flowPath.map(x=>`<span>${FLOW[x.q].q} <strong>${x.a}</strong> →</span>`).join('');
+  if(FLOW[cur]){$('#flowBox').innerHTML=`<p class="flow-q">${FLOW[cur].q}</p><div class="row"><button class="btn" type="button" data-flow="si">Sí</button><button class="btn" type="button" data-flow="no">No</button></div>`;}
+  else{const r=FLOW_RES[cur];$('#flowBox').innerHTML=`<div class="fb ok"><span class="tag">${r[0]}</span><span class="m">${r[1]}</span><span>${r[2]}</span></div><div class="row"><button class="btn ghost" type="button" data-flow="reset">Empezar otra vez</button></div>`;}
+  for(const b of $$('[data-flow]'))b.addEventListener('click',()=>{const v=b.dataset.flow;if(v==='reset')flowPath=[];else{const q=flowPath.length?flowPath[flowPath.length-1].next:'q1';flowPath.push({q,a:v==='si'?'Sí':'No',next:FLOW[q][v]});}drawFlow();});
+}
+drawFlow();
+
+/* Manipulable de sucesos */
+const evA=new Set([2,4,6]),evB=new Set([4,5,6]);
+function facesUI(box,set,name){
+  box.innerHTML='';for(let n=1;n<=6;n++){const b=document.createElement('button');b.className='face';b.type='button';b.setAttribute('aria-pressed',set.has(n));b.setAttribute('aria-label',`cara ${n} en el suceso ${name}`);b.innerHTML=dieSVG(n,'');
+    b.addEventListener('click',()=>{set.has(n)?set.delete(n):set.add(n);b.setAttribute('aria-pressed',set.has(n));renderEv();});box.appendChild(b);}
+}
+function setTxt(s){const a=[...s].sort((x,y)=>x-y);return a.length?`{${a.join(', ')}}`:'∅';}
+function renderEv(){
+  const all=[1,2,3,4,5,6];const U=new Set(all.filter(x=>evA.has(x)||evB.has(x))),I=new Set(all.filter(x=>evA.has(x)&&evB.has(x))),Ac=new Set(all.filter(x=>!evA.has(x)));
+  const box=(t,s,extra)=>`<div class="ev"><b>${t}</b> = ${setTxt(s)}<br>P = ${show(s.size,6)}${extra||''}</div>`;
+  $('#evOut').innerHTML=box('A',evA)+box('B',evB)+box('A ∪ B',U,'<br><span class="small">A o B</span>')+box('A ∩ B',I,`<br><span class="small">${I.size===0?'A y B son incompatibles':'A y B a la vez'}</span>`)+box('<span class="ov">A</span>',Ac,'<br><span class="small">1 − P(A)</span>');
+}
+facesUI($('#facesA'),evA,'A');facesUI($('#facesB'),evB,'B');renderEv();
+
+/* ================= SIMULADOR ================= */
+const EXPS={
+  moneda:{evs:[{t:'Sale cara',p:F(1,2),f:o=>o===0}],roll:()=>Math.random()<0.5?0:1,txt:o=>o===0?'cara':'cruz'},
+  dado:{evs:[{t:'Sacar un 6',p:F(1,6),f:o=>o===6},{t:'Sacar par',p:F(1,2),f:o=>o%2===0},{t:'Sacar múltiplo de 3',p:F(1,3),f:o=>o%3===0}],roll:()=>rnd(1,6),txt:o=>String(o)},
+  dos:{evs:[{t:'Suma 7',p:F(6,36),f:o=>o[0]+o[1]===7},{t:'Suma 2',p:F(1,36),f:o=>o[0]+o[1]===2},{t:'Dobles',p:F(6,36),f:o=>o[0]===o[1]},{t:'Suma mayor que 9',p:F(6,36),f:o=>o[0]+o[1]>9}],roll:()=>[rnd(1,6),rnd(1,6)],txt:o=>`${o[0]} y ${o[1]} (suma ${o[0]+o[1]})`}
+};
+const sim={exp:'moneda',ev:0,n:0,hits:0,series:[],sums:new Array(13).fill(0),last:null};
+const MAXN=20000;
+function simSetup(){
+  const E=EXPS[sim.exp];$('#simEv').innerHTML=E.evs.map((e,i)=>`<option value="${i}">${e.t}</option>`).join('');$('#simEv').value=String(sim.ev);simReset();
+}
+function simReset(){sim.n=0;sim.hits=0;sim.series=[];sim.sums.fill(0);sim.last=null;$('#simGuessFb').innerHTML='';$('#simGuessFb').className='fb';$('#simGuess').value='';simDraw();}
+function simThrow(k){
+  const E=EXPS[sim.exp],ev=E.evs[sim.ev];
+  for(let t=0;t<k&&sim.n<MAXN;t++){const o=E.roll();sim.n++;if(ev.f(o))sim.hits++;sim.series.push(sim.hits/sim.n);if(sim.exp==='dos')sim.sums[o[0]+o[1]]++;sim.last=o;}
+  simDraw();
+}
+function simDraw(){
+  const E=EXPS[sim.exp],ev=E.evs[sim.ev];const fr=sim.n?sim.hits/sim.n:0;
+  $('#simStats').innerHTML=`<div class="stat"><b>${sim.n.toLocaleString('es-ES')}</b>lanzamientos</div><div class="stat"><b>${sim.hits.toLocaleString('es-ES')}</b>veces que ocurre</div><div class="stat"><b>${sim.n?decES(fr,3):'–'}</b>frecuencia relativa</div>`;
+  $('#simLast').textContent=sim.last!==null?`Último resultado: ${E.txt(sim.last)}.${sim.n>=MAXN?' Has llegado al máximo de lanzamientos; empieza de nuevo para seguir.':''}`:'';
+  for(const b of $$('[data-throw]'))b.disabled=sim.n>=MAXN;
+  const W=640,H=270,L=46,Rm=16,T=14,B=36,pw=W-L-Rm,ph=H-T-B;const theo=$('#simTheo').checked;
+  const y=v=>T+ph*(1-v);let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Frecuencia relativa según el número de lanzamientos">`;
+  for(const v of [0,0.25,0.5,0.75,1])s+=`<line class="ax" x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}"/><text class="axl" x="${L-8}" y="${y(v)+4}" text-anchor="end">${decES(v,2)}</text>`;
+  const n=sim.series.length;const xmax=Math.max(10,n);const x=i=>L+pw*(i/xmax);
+  s+=`<text class="axl" x="${L}" y="${H-10}">0</text><text class="axl" x="${W-Rm}" y="${H-10}" text-anchor="end">${xmax.toLocaleString('es-ES')} lanzamientos</text>`;
+  if(n){const step=Math.max(1,Math.floor(n/600));let d=`M${x(1)},${y(sim.series[0])}`;for(let i=step;i<n;i+=step)d+=` L${x(i+1).toFixed(1)},${y(sim.series[i]).toFixed(1)}`;d+=` L${x(n)},${y(sim.series[n-1])}`;s+=`<path class="freq" d="${d}"/>`;}
+  if(theo){const pv=val(ev.p);s+=`<line class="theo" x1="${L}" x2="${W-Rm}" y1="${y(pv)}" y2="${y(pv)}"/><text class="theol" x="${W-Rm-4}" y="${y(pv)-6}" text-anchor="end">P = ${ev.p.n}/${ev.p.d} ${exactDec(ev.p,3)?'= ':'≈ '}${decES(pv,3)}</text>`;}
+  s+='</svg>';$('#simChart').innerHTML=s;
+  if(sim.exp==='dos'){
+    const W2=640,H2=230,L2=46,B2=34,T2=12,pw2=W2-L2-16,ph2=H2-T2-B2;const mx=0.2;const yy=v=>T2+ph2*(1-Math.min(v,mx)/mx);const bw=pw2/11;
+    let h=`<h3>Frecuencia relativa de cada suma</h3><svg class="chart" viewBox="0 0 ${W2} ${H2}" role="img" aria-label="Frecuencia relativa de cada suma de dos dados">`;
+    for(const v of [0,0.05,0.1,0.15,0.2])h+=`<line class="ax" x1="${L2}" x2="${W2-16}" y1="${yy(v)}" y2="${yy(v)}"/><text class="axl" x="${L2-8}" y="${yy(v)+4}" text-anchor="end">${decES(v,2)}</text>`;
+    for(let k=2;k<=12;k++){const fx=sim.n?sim.sums[k]/sim.n:0;const bx=L2+bw*(k-2)+6;h+=`<rect class="hbar" x="${bx}" y="${yy(fx)}" width="${bw-12}" height="${T2+ph2-yy(fx)}"/>`;
+      if(theo){const tp=(6-Math.abs(k-7))/36;h+=`<circle class="hdot" cx="${bx+(bw-12)/2}" cy="${yy(tp)}" r="5"/>`;}
+      h+=`<text class="axl" x="${bx+(bw-12)/2}" y="${H2-12}" text-anchor="middle">${k}</text>`;}
+    h+=`</svg><p class="small">Barras: lo que ha salido.${theo?' Puntos verdes: la probabilidad teórica de cada suma.':' Marca «Mostrar la probabilidad teórica» para compararla.'}</p>`;
+    $('#simHist').innerHTML=h;
+  }else $('#simHist').innerHTML='';
+}
+$('#simExp').addEventListener('change',e=>{sim.exp=e.target.value;sim.ev=0;simSetup();});
+$('#simEv').addEventListener('change',e=>{sim.ev=+e.target.value;simReset();});
+$('#simReset').addEventListener('click',simReset);
+$('#simTheo').addEventListener('change',simDraw);
+for(const b of $$('[data-throw]'))b.addEventListener('click',()=>simThrow(+b.dataset.throw));
+function simGuess(){
+  const ev=EXPS[sim.exp].evs[sim.ev];const r=checkStep({ans:ev.p,noComp:false},$('#simGuess').value);const fb=$('#simGuessFb');
+  if(r.status==='ok'){fb.className='fb ok';fb.innerHTML=`<span class="tag">Correcto.</span><span>La probabilidad es ${showF(ev.p)}. Lanza muchas veces y mira si la frecuencia relativa se acerca.</span>`;$('#simTheo').checked=true;simDraw();}
+  else if(r.status==='bad'){fb.className='fb bad';fb.innerHTML=`<span class="tag">No es esa.</span><span>${r.msg} Pista: cuenta casos favorables y posibles. Después lanza muchas veces y observa a qué valor se acerca la línea.</span>`;}
+  else{fb.className='fb info';fb.textContent=r.msg;}
+}
+$('#simGuessBtn').addEventListener('click',simGuess);
+$('#simGuess').addEventListener('keydown',e=>{if(e.key==='Enter')simGuess();});
+simSetup();
+
+/* ================= PRÁCTICA ================= */
+let S=null;
+function makeProblem(level){
+  const pool=POOLS[level];let opts=pool.filter(g=>g[0]!==(S&&S.lastGen));if(!opts.length)opts=pool;
+  const g=pick(opts);S.lastGen=g[0];const P=g[1]();P.level=level;return P;
+}
+function startSession(mode){
+  const plan=mode==='completa'?['C',1,'C',2,2,3,3,4,4,4]:new Array(6).fill(mode==='C'?'C':+mode);
+  S={mode,plan,i:0,results:[],lastGen:null};
+  $('#pHome').hidden=true;$('#pSum').hidden=true;$('#pRun').hidden=false;newProblem();
+}
+function newProblem(){
+  const P=makeProblem(S.plan[S.i]);
+  S.cur={P,k:0,st:P.steps.map(()=>({status:'pending',fb:'',fbc:'',tries:0,draft:''})),hints:0,wrong:0,revealed:false,done:false};
+  renderRun();window.scrollTo({top:$('#pRun').offsetTop-12});
+}
+function renderRun(){
+  const c=S.cur,P=c.P;
+  let h=`<div class="prob-head"><span>Ejercicio ${S.i+1} de ${S.plan.length}</span><span>${P.level==='C'?'Combinatoria':`Nivel ${P.level} · ${LEVELS[P.level]}`}</span></div>
+  <div class="bar" aria-hidden="true"><div style="width:${(S.i/S.plan.length*100).toFixed(0)}%"></div></div>
+  <p class="cat-name">${CATS[P.cat].name}</p><div class="prob-text">${P.text}</div>${P.visual?`<div class="visual">${P.visual}</div>`:''}<ol class="steps">`;
+  P.steps.forEach((s,idx)=>{const t=c.st[idx];
+    if(idx<c.k||t.status!=='pending'){h+=`<li class="done"><div class="q">${s.q}</div><div class="fb ${t.fbc}">${t.fb}</div></li>`;}
+    else if(idx===c.k&&!c.done&&s.choice){h+=`<li><div class="q">${s.q}</div><div class="choices" role="group" aria-label="Opciones">${s.choice.opts.map((o,i)=>`<button class="choice${t.bad&&t.bad.includes(i)?' picked-bad':''}" type="button" data-choice="${i}">${o}</button>`).join('')}</div><div class="fb ${t.fbc}" aria-live="polite">${t.fb}</div></li>`;}
+    else if(idx===c.k&&!c.done){h+=`<li><div class="q">${s.q}</div><div class="ans-row">
+      <input id="ans" class="ans" type="text" inputmode="${s.count?'numeric':'text'}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Tu respuesta" placeholder="${s.count?'Número entero':'Ej.: 3/8 o 0,375'}" value="${t.draft.replace(/"/g,'&quot;')}">
+      ${s.count?'':'<button class="key" type="button" data-key="/" aria-label="Escribir barra de fracción">/</button><button class="key" type="button" data-key="," aria-label="Escribir coma decimal">,</button>'}
+      <button class="btn primary" id="checkBtn" type="button">Comprobar</button></div>
+      <div class="fb ${t.fbc}" aria-live="polite">${t.fb}</div></li>`;}
+    else h+=`<li class="locked"><div class="q">${s.q}</div></li>`;
+  });
+  h+='</ol>';
+  if(!c.done){const lbl=c.hints===0?'Pedir una pista':c.hints===1?'Otra pista: el primer paso':'Ver la solución completa';
+    h+=`<div class="row"><button class="btn hint" id="hintBtn" type="button">${lbl}</button><span class="small">${c.hints}/3 pistas usadas</span></div>`;}
+  if(c.hints){h+='<div class="hints">';for(let i=0;i<Math.min(c.hints,3);i++)h+=`<div class="hintbox"><span class="tag">${i===0?'Pista':i===1?'Primer paso':'Solución completa'}</span><div>${P.hints[i]}</div></div>`;h+='</div>';}
+  if(c.done){const r=resultOf(c);const last=S.i+1>=S.plan.length;
+    h+=`<div class="endbox"><p class="result r-${r}">${r==='primera'?'Resuelto a la primera.':r==='ayuda'?'Resuelto con ayuda.':'Este no ha salido. Revisa la solución con calma.'}</p>
+    ${c.hints<3?`<details><summary>Ver la solución completa</summary><div class="hintbox" style="margin-top:8px">${P.hints[2]}</div></details>`:''}
+    <div class="row"><button class="btn primary" id="nextBtn" type="button">${last?'Ver el resumen':'Siguiente ejercicio'}</button><button class="btn ghost" id="quitBtn" type="button">Salir</button></div></div>`;}
+  else h+=`<div class="row"><button class="btn ghost" id="quitBtn" type="button">Salir de la sesión</button></div>`;
+  $('#pRun').innerHTML=h;
+  const inp=$('#ans');
+  if(inp){inp.addEventListener('input',()=>{c.st[c.k].draft=inp.value;});inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doCheck();}});}
+  for(const k of $$('[data-key]'))k.addEventListener('click',()=>{const i=$('#ans');const p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+k.dataset.key+i.value.slice(i.selectionEnd??p);c.st[c.k].draft=i.value;i.focus();i.setSelectionRange(p+1,p+1);});
+  const cb=$('#checkBtn');if(cb)cb.addEventListener('click',doCheck);
+  for(const b of $$('[data-choice]'))b.addEventListener('click',()=>doChoice(+b.dataset.choice));
+  const hb=$('#hintBtn');if(hb)hb.addEventListener('click',doHint);
+  const rv=$('[data-reveal]');if(rv)rv.addEventListener('click',()=>revealStep());
+  const nb=$('#nextBtn');if(nb){nb.addEventListener('click',nextProblem);}
+  $('#quitBtn').addEventListener('click',()=>{if(S.results.length)showSummary();else goHome();});
+}
+function resultOf(c){if(c.revealed||c.hints>=3)return 'no';if(c.wrong>0||c.hints>0)return 'ayuda';return 'primera';}
+function doCheck(){
+  const c=S.cur,P=c.P,s=P.steps[c.k],t=c.st[c.k];const raw=$('#ans').value;t.draft=raw;
+  const r=checkStep(s,raw);
+  if(r.status==='empty'||r.status==='format'){t.fbc='info';t.fb=`<span>${r.msg}</span>`;renderRun();$('#ans').focus();return;}
+  if(r.status==='ok'){
+    t.status='ok';t.fbc='ok';t.fb=`<span><span class="tag">Correcto.</span> Tu respuesta: <span class="given">${showRaw(r.p)}</span>${r.approx?` (bien redondeado; el valor exacto es ${ansTxt(s)})`:''}.</span><span>${s.sol}</span>`;
+    advance();return;
+  }
+  t.tries++;c.wrong++;
+  if(t.tries>=2){revealStep(`<span><span class="tag">No es correcto.</span> Tu respuesta: <span class="given">${showRaw(r.p)}</span>. ${r.msg}</span>`);return;}
+  t.fbc='bad';t.fb=`<span><span class="tag">No es correcto.</span> Tu respuesta: <span class="given">${showRaw(r.p)}</span>. ${r.msg}</span><span>Inténtalo otra vez o pide una pista.</span><div class="row"><button class="btn ghost" type="button" data-reveal>Ver la respuesta correcta</button></div>`;
+  renderRun();const i=$('#ans');if(i){i.focus();i.select();}
+}
+function ansTxt(s){return s.choice?s.choice.opts[s.choice.ans]:s.count?fmtN(s.ans.n):showF(s.ans);}
+function doChoice(i){
+  const c=S.cur,s=c.P.steps[c.k],t=c.st[c.k];
+  if(i===s.choice.ans){t.status='ok';t.fbc='ok';t.fb=`<span><span class="tag">Correcto.</span> ${s.choice.opts[i]}.</span><span>${s.sol}</span>`;advance();return;}
+  t.tries++;c.wrong++;t.bad=(t.bad||[]).concat([i]);const msg=(s.choice.msgs&&s.choice.msgs[i])||s.why;
+  if(t.tries>=2){revealStep(`<span><span class="tag">No es correcto.</span> Has elegido: <span class="given">${s.choice.opts[i]}</span>. ${msg}</span>`);return;}
+  t.fbc='bad';t.fb=`<span><span class="tag">No es correcto.</span> Has elegido: <span class="given">${s.choice.opts[i]}</span>. ${msg}</span><span>Inténtalo otra vez o pide una pista.</span><div class="row"><button class="btn ghost" type="button" data-reveal>Ver la respuesta correcta</button></div>`;
+  renderRun();
+}
+function revealStep(prefix){
+  const c=S.cur,s=c.P.steps[c.k],t=c.st[c.k];c.revealed=true;t.status='revealed';t.fbc='bad';
+  t.fb=`${prefix||''}<span><strong>La respuesta correcta es ${ansTxt(s)}.</strong></span><span>${s.sol}</span>`;advance();
+}
+function advance(){const c=S.cur;c.k++;if(c.k>=c.P.steps.length)c.done=true;renderRun();if(c.done){const nb=$('#nextBtn');if(nb)nb.focus();}else{const i=$('#ans');if(i)i.focus({preventScroll:true});}}
+function doHint(){const c=S.cur;c.hints++;if(c.hints>=3){c.done=true;for(let i=c.k;i<c.P.steps.length;i++){const s=c.P.steps[i];c.st[i].status='revealed';c.st[i].fbc='info';c.st[i].fb=`<span>Respuesta: <strong>${ansTxt(s)}</strong>. ${s.sol}</span>`;}}renderRun();}
+function nextProblem(){S.results.push({cat:S.cur.P.cat,level:S.cur.P.level,r:resultOf(S.cur)});S.i++;if(S.i>=S.plan.length)showSummary();else newProblem();}
+function goHome(){S=null;$('#pRun').hidden=true;$('#pSum').hidden=true;$('#pHome').hidden=false;renderHistory();}
+function showSummary(){
+  const res=S.results;const tot={primera:0,ayuda:0,no:0};const byCat={};
+  for(const x of res){tot[x.r]++;(byCat[x.cat]=byCat[x.cat]||{n:0,primera:0,ayuda:0,no:0});byCat[x.cat].n++;byCat[x.cat][x.r]++;}
+  const d=load();d.sessions.unshift({date:new Date().toISOString(),mode:S.mode,n:res.length,...tot});d.sessions=d.sessions.slice(0,20);
+  for(const k in byCat){const a=d.cats[k]||{n:0,primera:0,ayuda:0,no:0};for(const f of ['n','primera','ayuda','no'])a[f]+=byCat[k][f];d.cats[k]=a;}save(d);
+  const weak=Object.keys(byCat).filter(k=>byCat[k].no>0||byCat[k].ayuda>0);
+  let h=`<div class="section"><h2>Resumen de la sesión</h2><p>Has hecho ${res.length} ejercicio${res.length>1?'s':''}.</p></div>
+  <div class="stats"><div class="stat s-ok"><b>${tot.primera}</b>a la primera</div><div class="stat s-h"><b>${tot.ayuda}</b>con ayuda</div><div class="stat s-no"><b>${tot.no}</b>sin resolver</div></div>
+  <div class="card"><h3>Por apartados</h3><div class="tscroll"><table class="res"><tr><th>Apartado</th><th class="n">A la primera</th><th class="n">Con ayuda</th><th class="n">Sin resolver</th></tr>
+  ${Object.keys(byCat).map(k=>`<tr><td>${CATS[k].name}</td><td class="n">${byCat[k].primera}</td><td class="n">${byCat[k].ayuda}</td><td class="n">${byCat[k].no}</td></tr>`).join('')}</table></div></div>
+  <div class="card"><h3>${weak.length?'Qué te conviene repasar':'Todo a la primera'}</h3>${weak.length?`<p>Vuelve a leer estos apartados y su ejemplo resuelto antes de la próxima sesión:</p><div class="chips">${[...new Set(weak.map(k=>CATS[k].go))].map(go=>`<button class="chip" data-go="${go}">${({'t-combinatoria':'Combinatoria','t-laplace':'Regla de Laplace','t-propiedades':'Contrario y unión','t-compuestos':'Árboles e independencia','t-condicionada':'Tablas y condicionada','t-total':'Probabilidad total'})[go]}</button>`).join('')}</div>`:'<p>Buen trabajo. Prueba el nivel 4 (tipo examen) o una sesión completa nueva: los ejercicios cambian cada vez.</p>'}</div>
+  <div class="row"><button class="btn primary" id="againBtn" type="button">Otra sesión igual</button><button class="btn ghost" id="homeBtn" type="button">Elegir otra práctica</button></div>`;
+  const mode=S.mode;$('#pRun').hidden=true;$('#pSum').innerHTML=h;$('#pSum').hidden=false;window.scrollTo({top:$('#pSum').offsetTop-12});
+  $('#againBtn').addEventListener('click',()=>startSession(mode));$('#homeBtn').addEventListener('click',goHome);
+}
+function renderHistory(){
+  const d=load();const el=$('#history');
+  if(!d.sessions.length){el.innerHTML='<h3>Tu progreso</h3><p class="small">Aquí verás tus últimas sesiones y los apartados que más te cuestan. Se guarda solo en este dispositivo.</p>';return;}
+  const nm=m=>m==='completa'?'Sesión completa':m==='C'?'Combinatoria':`Nivel ${m}`;
+  const rows=d.sessions.slice(0,5).map(s=>{const dt=new Date(s.date);return `<tr><td>${dt.toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</td><td>${nm(s.mode)}</td><td class="n">${s.primera} / ${s.n}</td></tr>`;}).join('');
+  const cats=Object.keys(d.cats).map(k=>({k,...d.cats[k],rate:d.cats[k].primera/d.cats[k].n})).sort((a,b)=>a.rate-b.rate);
+  const weak=cats.filter(c=>c.rate<0.7).slice(0,3);
+  el.innerHTML=`<h3>Tu progreso</h3><div class="tscroll"><table class="res"><tr><th>Día</th><th>Práctica</th><th class="n">A la primera</th></tr>${rows}</table></div>
+  ${weak.length?`<p>Lo que más te cuesta: ${weak.map(c=>`<strong>${CATS[c.k].name}</strong> (${c.primera} de ${c.n} a la primera)`).join(', ')}.</p>`:'<p>Vas bien en todos los apartados que has practicado.</p>'}
+  <p class="small">Se guarda solo en este dispositivo.</p>`;
+}
+for(const b of $$('[data-mode]'))b.addEventListener('click',()=>startSession(b.dataset.mode));
+renderHistory();
+</script>
+
+</html>

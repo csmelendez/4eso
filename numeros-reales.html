@@ -1,0 +1,1235 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Números reales</title>
+<style>
+/* Layout: una columna central de 880px; cabecera con pestañas; tarjetas solo para ejemplos y ejercicios. Mismo sistema que el índice "Apuntes de Jaime". */
+:root{
+  --bg:#F1F4F9; --surface:#FFFFFF; --surface-2:#E8EDF5; --ink:#141B26; --muted:#4F5B6E; --line:#CFD7E3;
+  --accent:#2350C4; --accent-ink:#FFFFFF; --accent-soft:#E1E9FB;
+  --ok:#1B7343; --ok-soft:#DCF1E4; --bad:#AE2A20; --bad-soft:#FBE2DF; --hint:#7A5200; --hint-soft:#FFEFC7;
+  --mat:#2350C4; --fyq:#0D7A75; --len:#8A3772;
+  --ball-1:#D13A30; --ball-2:#2A5ED4; --ball-3:#2E8A46;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-math:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F131A; --surface:#181F2A; --surface-2:#212A37; --ink:#E7ECF3; --muted:#A4AEBE; --line:#2E3847;
+  --accent:#8EAEFF; --accent-ink:#0F131A; --accent-soft:#1E2A45;
+  --ok:#72D29C; --ok-soft:#14301F; --bad:#FF8F84; --bad-soft:#3A1A17; --hint:#F4C45A; --hint-soft:#33290F;
+  --mat:#8EAEFF; --fyq:#5BD0C9; --len:#E79BD0;
+  --ball-1:#F0675D; --ball-2:#6E95F5; --ball-3:#5CC27A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F131A; --surface:#181F2A; --surface-2:#212A37; --ink:#E7ECF3; --muted:#A4AEBE; --line:#2E3847;
+  --accent:#8EAEFF; --accent-ink:#0F131A; --accent-soft:#1E2A45;
+  --ok:#72D29C; --ok-soft:#14301F; --bad:#FF8F84; --bad-soft:#3A1A17; --hint:#F4C45A; --hint-soft:#33290F;
+  --mat:#8EAEFF; --fyq:#5BD0C9; --len:#E79BD0;
+  --ball-1:#F0675D; --ball-2:#6E95F5; --ball-3:#5CC27A; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.55;margin:0}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:1.75rem;font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.35rem;font-weight:750;margin-top:8px}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+a{color:var(--accent)}
+.small{font-size:.9rem;color:var(--muted)}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mat)}
+.top{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.crumb{font-size:.95rem}
+.crumb a{text-decoration:none;font-weight:600}
+.crumb a:hover{text-decoration:underline}
+.note{background:var(--surface-2);border-radius:var(--r);padding:10px 14px;font-size:.92rem;color:var(--muted)}
+
+/* Pestañas */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin:18px 0 22px}
+.tab{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;padding:12px 16px;min-height:48px;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;border-radius:8px 8px 0 0}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab:hover{background:var(--surface-2)}
+.panel{display:flex;flex-direction:column;gap:22px}
+
+/* Botones */
+.btn{appearance:none;font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer;line-height:1.2}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{border-color:var(--line);color:var(--ink)}
+.btn.hint{border-color:var(--hint);color:var(--hint);background:var(--hint-soft)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:hover:not(:disabled){filter:brightness(1.05)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* Tarjetas */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+.formula{font-family:var(--font-math);font-size:1.2rem;background:var(--accent-soft);border-radius:10px;padding:12px 16px;overflow-x:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{appearance:none;font:inherit;font-size:.92rem;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+sub,sup{font-size:.7em;line-height:0}
+.flow-path{display:flex;gap:6px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.flow-q{font-size:1.15rem;font-weight:700}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choice{appearance:none;font:inherit;font-weight:600;min-height:48px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-align:left}
+.choice:hover{border-color:var(--accent)}
+.choice.picked-bad{border-color:var(--bad);background:var(--bad-soft)}
+ul.clean{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+
+/* Matemáticas */
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;margin:0 .12em;font-family:var(--font-math)}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em .05em}
+.fr>span:last-child{padding:.05em .2em 0}
+.ov{text-decoration:overline;text-decoration-thickness:2px}
+
+/* Ejemplo resuelto */
+.worked ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:10px}
+.worked li[hidden]{display:none}
+.worked li{padding-left:4px}
+
+/* Manipulable de sucesos */
+.faces{display:flex;gap:8px;flex-wrap:wrap}
+.face{appearance:none;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;width:56px;height:56px;padding:4px;cursor:pointer}
+.face[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.face svg{width:100%;height:100%}
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.ev{background:var(--surface-2);border-radius:10px;padding:10px 12px;min-width:0}
+.ev b{font-family:var(--font-math)}
+
+/* Dados y bolas */
+.dice-row{display:flex;gap:6px;flex-wrap:wrap}
+.die{width:42px;height:42px}
+.die rect{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.die circle{fill:var(--ink)}
+.balls{display:flex;gap:4px;flex-wrap:wrap;max-width:100%}
+.c1{fill:var(--ball-1)} .c2{fill:var(--ball-2)} .c3{fill:var(--ball-3)}
+
+/* Árbol */
+.tree{width:100%;max-width:460px;height:auto}
+.t-line{stroke:var(--muted);stroke-width:2;fill:none}
+.t-hl{stroke:var(--accent);stroke-width:4}
+.t-node{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.t-txt{fill:var(--ink);font:600 15px var(--font)}
+.t-fr{fill:var(--accent);font:600 14px var(--font-math)}
+.t-frl{stroke:var(--accent);stroke-width:1.5}
+.t-leaf{fill:var(--muted);font:600 14px var(--font)}
+
+/* Tablas */
+.tscroll{overflow-x:auto;max-width:100%}
+table.ct{border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:320px}
+table.ct th,table.ct td{border:1px solid var(--line);padding:8px 12px;text-align:center}
+table.ct th{background:var(--surface-2);font-weight:700}
+table.ct td.tot,table.ct th.tot{font-weight:800}
+table.ct td.hl{background:var(--accent-soft);color:var(--accent);font-weight:800}
+table.ct{margin:8px 0}
+table.sum6{min-width:0}
+table.sum6 td,table.sum6 th{padding:5px 8px}
+
+/* Ejercicios */
+.prob-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.92rem;color:var(--muted);font-weight:600}
+.bar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.cat-name{font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mat)}
+.prob-text{font-size:1.12rem}
+.visual{display:flex;flex-direction:column;gap:8px;min-width:0}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:st}
+ol.steps>li{counter-increment:st;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+ol.steps>li .q::before{content:"Paso " counter(st) ". ";font-weight:800;color:var(--muted)}
+ol.steps>li.done{background:var(--surface-2);border-color:transparent}
+ol.steps>li.locked{opacity:.5}
+.ans-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ans{font:inherit;font-size:1.15rem;min-height:52px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:12em;max-width:100%}
+.ans:focus{border-color:var(--accent);outline:none}
+.key{appearance:none;font:inherit;font-size:1.2rem;font-weight:800;min-width:48px;min-height:52px;border:2px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);cursor:pointer}
+.fb{border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.fb:empty{display:none}
+.fb.ok{background:var(--ok-soft);color:var(--ink);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--ink);border-left:5px solid var(--bad)}
+.fb.info{background:var(--surface-2)}
+.fb .tag{font-weight:800}
+.fb.ok .tag{color:var(--ok)} .fb.bad .tag{color:var(--bad)}
+.given{font-weight:700}
+.hints{display:flex;flex-direction:column;gap:8px}
+.hintbox{background:var(--hint-soft);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.hintbox .tag{font-weight:800;color:var(--hint)}
+.endbox{border-top:2px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:12px}
+.result{font-weight:800;font-size:1.1rem}
+.result.r-primera{color:var(--ok)} .result.r-ayuda{color:var(--hint)} .result.r-no{color:var(--bad)}
+
+/* Inicio de práctica y resumen */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.mode{appearance:none;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:96px}
+.mode:hover{border-color:var(--accent)}
+.mode.main{border-color:var(--accent);background:var(--accent-soft)}
+.mode strong{font-size:1.08rem}
+.mode span{color:var(--muted);font-size:.95rem}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface-2);border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.8rem;font-variant-numeric:tabular-nums}
+.stat.s-ok b{color:var(--ok)} .stat.s-h b{color:var(--hint)} .stat.s-no b{color:var(--bad)}
+table.res{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.95rem}
+table.res th,table.res td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+table.res td.n,table.res th.n{text-align:center}
+
+/* Simulador */
+.sim-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.9rem;font-weight:700;color:var(--muted)}
+select{font:inherit;min-height:48px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);max-width:100%}
+.chart{width:100%;height:auto;display:block}
+.ax{stroke:var(--line);stroke-width:1}
+.axl{fill:var(--muted);font:13px var(--font)}
+.freq{stroke:var(--accent);stroke-width:2.5;fill:none}
+.theo{stroke:var(--ok);stroke-width:2;stroke-dasharray:6 5}
+.theol{fill:var(--ok);font:600 13px var(--font)}
+.hbar{fill:var(--accent);opacity:.75}
+.hdot{fill:var(--ok)}
+.sim-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.check{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px}
+
+@media (max-width:520px){
+  body{font-size:17px}
+  h1{font-size:1.5rem}
+  .card{padding:16px}
+  .tab{padding:10px 12px}
+  .stats{gap:6px}
+  .stat b{font-size:1.5rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Combinatoria: casillas y fichas de fórmulas */
+.slots-ex{display:flex;flex-direction:column;gap:8px}
+.slots{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.slot{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;padding:6px 8px;border:2px solid var(--accent);border-radius:10px;background:var(--surface)}
+.slot b{font-size:1.4rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.slot small{font-size:.8rem;color:var(--muted)}
+.slots .op{font-size:1.3rem;font-weight:700;color:var(--muted)}
+.slots .res{font-size:1.4rem;font-weight:800}
+.combo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.combo{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.combo h4{margin:0;font-size:1.05rem}
+.combo .when{font-weight:700;color:var(--accent)}
+.combo .formula{font-size:1.05rem}
+
+/* Radicales */
+.rad{display:inline-flex;align-items:flex-start;white-space:nowrap;vertical-align:baseline}
+.rad .ri{font-size:.62em;margin-right:-.18em;margin-left:.08em;position:relative;top:-.1em;line-height:1}
+.rad .rs{font-family:var(--font-math);line-height:1}
+.rad .rr{border-top:2px solid currentColor;padding:0 .12em;line-height:1.15;margin-top:.12em}
+
+/* Recta real e intervalos */
+.iv1{stroke:var(--accent);stroke-width:5;stroke-linecap:round}
+.iv1f{fill:var(--accent);stroke:var(--accent)}
+.iv1o{fill:var(--surface);stroke:var(--accent)}
+.iv2{stroke:var(--len);stroke-width:5;stroke-linecap:round}
+.iv2f{fill:var(--len);stroke:var(--len)}
+.iv2o{fill:var(--surface);stroke:var(--len)}
+.iv3{stroke:var(--ok);stroke-width:5;stroke-linecap:round}
+.iv3f{fill:var(--ok);stroke:var(--ok)}
+.iv3o{fill:var(--surface);stroke:var(--ok)}
+
+/* Laboratorio de intervalos */
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.lab-set{border:2px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.lab-set.a{border-color:var(--accent)} .lab-set.b{border-color:var(--len)}
+.lab-set h3{margin:0}
+.lab-end{display:flex;flex-direction:column;gap:2px}
+.lab-end .lbl{font-size:.9rem;font-weight:700;color:var(--muted)}
+.lab-end input[type=range]{width:100%;min-height:36px;accent-color:var(--accent)}
+.lab-set.b input[type=range]{accent-color:var(--len)}
+.lab-checks{display:flex;gap:4px 16px;flex-wrap:wrap}
+.lab-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.lab-out .ev{background:var(--surface-2);border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}
+.lab-out .ev b{display:block}
+.lab-out .m{font-family:var(--font-math);font-size:1.1rem}
+.ans.wide{width:14em}
+.formula{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}
+.formula .fi{white-space:nowrap}
+
+/* Conjuntos: cajas anidadas */
+.nest{font-size:.95rem}
+.nb{border:2px solid var(--c);border-radius:12px;padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px;background:var(--surface);min-width:0;transition:background .2s}
+.nb-r{--c:var(--muted)} .nb-q{--c:var(--accent)} .nb-z{--c:var(--fyq)} .nb-n{--c:var(--ok)} .nb-i{--c:var(--len)}
+.nb .nl{font-weight:800;color:var(--c)}
+.nb .nx{font-family:var(--font-math);color:var(--ink)}
+.nrow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.nrow>.nb-q{flex:3 1 240px} .nrow>.nb-i{flex:1 1 140px}
+.nb.on{background:var(--accent-soft);box-shadow:0 0 0 3px var(--c) inset}
+.chip.num{font-family:var(--font-math);font-size:1.05rem}
+ol.steps-list{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
+@media (max-width:520px){table.dec-t{font-size:.88rem}table.dec-t th,table.dec-t td{padding:6px 6px}}
+
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <p class="crumb" id="crumb" hidden><a id="indexLink" href="#">← Apuntes de Jaime</a></p>
+    <p class="eyebrow">Matemáticas · 4º ESO · Tema 1</p>
+    <h1>Números reales</h1>
+    <p>Conjuntos numéricos, intervalos y entornos, potencias, radicales, racionalización y logaritmos.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab" role="tab" id="tab-aprende" aria-controls="aprende" aria-selected="true">Aprende</button>
+    <button class="tab" role="tab" id="tab-experimenta" aria-controls="experimenta" aria-selected="false">Experimenta</button>
+    <button class="tab" role="tab" id="tab-practica" aria-controls="practica" aria-selected="false">Practica</button>
+  </nav>
+
+  <main>
+  <!-- ================= APRENDE ================= -->
+  <section class="panel" id="aprende" role="tabpanel" aria-labelledby="tab-aprende">
+    <div class="chips" aria-label="Apartados">
+      <button class="chip" data-go="t-conjuntos">Conjuntos numéricos</button>
+      <button class="chip" data-go="t-intervalos">Intervalos y entornos</button>
+      <button class="chip" data-go="t-potencias">Potencias</button>
+      <button class="chip" data-go="t-radicales">Radicales</button>
+      <button class="chip" data-go="t-opradicales">Operaciones con radicales</button>
+      <button class="chip" data-go="t-racionalizar">Racionalización</button>
+      <button class="chip" data-go="t-logaritmos">Logaritmos</button>
+    </div>
+
+    <div class="section" id="t-conjuntos">
+      <h2>Conjuntos numéricos</h2>
+      <p>Los números se agrupan en conjuntos que van uno dentro de otro, como cajas: cada conjunto nuevo contiene al anterior y añade números que antes no cabían. Cada caja nace porque hay una operación que con los números anteriores no se podía hacer.</p>
+
+      <div class="nest" aria-label="Diagrama: ℕ dentro de ℤ, ℤ dentro de ℚ, y ℚ e 𝕀 dentro de ℝ">
+        <div class="nb nb-r"><span class="nl">ℝ reales</span>
+          <div class="nrow">
+            <div class="nb nb-q"><span class="nl">ℚ racionales</span>
+              <div class="nb nb-z"><span class="nl">ℤ enteros</span>
+                <div class="nb nb-n"><span class="nl">ℕ naturales</span><span class="nx">0 · 1 · 2 · 7 · 15</span></div>
+                <span class="nx">−1 · −4 · −20</span>
+              </div>
+              <span class="nx">3/4 · −0,5 · 2,<span class="ov">3</span></span>
+            </div>
+            <div class="nb nb-i"><span class="nl">𝕀 irracionales</span><span class="nx">√2 · π · e</span></div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Caja por caja</h3>
+      <ul class="clean">
+        <li><strong>ℕ, naturales: {0, 1, 2, 3, …}.</strong> Son los números para contar: 3 hermanos, 15 alumnos. Pero con ellos no puedes hacer 3 − 5, porque el resultado no es natural.</li>
+        <li><strong>ℤ, enteros: {…, −2, −1, 0, 1, 2, …}.</strong> Añaden los negativos, como una temperatura de −4 °C o 3 − 5 = −2. Pero no siempre puedes dividir: 3 : 4 no da un entero.</li>
+        <li><strong>ℚ, racionales:</strong> todos los que se pueden escribir como fracción <span class="m">a/b</span>, con a y b enteros y b ≠ 0. Por ejemplo 3/4, −1/2 = −0,5 o 7/3 = 2,333… Todo entero también es racional, porque 5 = 5/1.</li>
+        <li><strong>𝕀, irracionales:</strong> los que <strong>no</strong> se pueden escribir como fracción. Sus decimales no se acaban nunca y no se repiten. El ejemplo clásico es √2, lo que mide la diagonal de un cuadrado de lado 1. También π, e y las raíces que no son exactas, como √5 o <span class="m"><span class="rad"><sup class="ri">3</sup><span class="rs">√</span><span class="rr">7</span></span></span>.</li>
+        <li><strong>ℝ, reales:</strong> todos juntos, ℝ = ℚ ∪ 𝕀. Son todos los puntos de la recta. Un número es racional o es irracional, nunca las dos cosas a la vez.</li>
+      </ul>
+      <div class="formula"><span class="fi">ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ</span><span class="fi">𝕀 ⊂ ℝ</span></div>
+      <p class="small">El símbolo ⊂ significa «está dentro de». Por eso un número natural también es entero, racional y real. Cuando te preguntan el <strong>menor</strong> conjunto, quieren la caja más pequeña en la que cabe.</p>
+
+      <div class="card">
+        <h3>Pruébalo: ¿en qué caja va?</h3>
+        <p class="small">Toca un número y mira la caja más pequeña en la que cabe.</p>
+        <div class="chips" id="nestPick" role="group" aria-label="Números para clasificar"></div>
+        <div class="fb info" id="nestOut" aria-live="polite"><span>Elige un número de arriba.</span></div>
+      </div>
+
+      <h3>Los números decimales</h3>
+      <p>Para saber si un decimal es racional o irracional, fíjate en sus cifras decimales con dos preguntas: <strong>¿se acaban?</strong> y, si no se acaban, <strong>¿se repiten?</strong> El grupo de cifras que se repite se llama <strong>periodo</strong> y se marca con una raya encima.</p>
+      <div class="tscroll"><table class="ct dec-t">
+        <tr><th>Tipo</th><th>Cómo es</th><th>Ejemplo</th><th>Conjunto</th></tr>
+        <tr><td>Exacto</td><td>Las cifras se acaban.</td><td>3,25<br>1/4 = 0,25</td><td>ℚ</td></tr>
+        <tr><td>Periódico puro</td><td>Se repiten justo desde la coma.</td><td>1/3 = 0,<span class="ov">3</span><br>7,<span class="ov">52</span></td><td>ℚ</td></tr>
+        <tr><td>Periódico mixto</td><td>Hay cifras antes de que empiece a repetirse (anteperiodo).</td><td>1/6 = 0,1<span class="ov">6</span><br>32,00<span class="ov">3</span></td><td>ℚ</td></tr>
+        <tr><td>Ilimitado no periódico</td><td>No se acaban y no hay grupo que se repita.</td><td>1,0100100010…<br>π</td><td>𝕀</td></tr>
+      </table></div>
+      <p>Resumen: <strong>exactos y periódicos son racionales</strong>, porque siempre se pueden pasar a fracción. Solo los ilimitados no periódicos son irracionales.</p>
+
+      <div class="card">
+        <h3>Cómo clasificar un número, paso a paso</h3>
+        <ol class="steps-list">
+          <li><strong>Calcula primero si se puede.</strong> √9 = 3 y 12/4 = 3, así que los dos son naturales aunque no lo parezca.</li>
+          <li><strong>¿Es un número entero sin signo menos?</strong> Entonces es de ℕ.</li>
+          <li><strong>¿Es entero pero negativo?</strong> Entonces es de ℤ.</li>
+          <li><strong>¿Es una fracción que no da entero, un decimal exacto o un periódico?</strong> Entonces es de ℚ.</li>
+          <li><strong>¿Es una raíz no exacta, π, e o un decimal sin fin y sin periodo?</strong> Entonces es de 𝕀.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3>Trampas típicas</h3>
+        <ul class="clean">
+          <li><strong>√16 no es irracional:</strong> es 4, una raíz exacta. Solo son irracionales las raíces que no dan un número exacto.</li>
+          <li><strong>2,<span class="ov">3</span> no es irracional</strong> aunque tenga infinitos decimales: se repiten, así que es periódico y racional (es 7/3).</li>
+          <li><strong>π/2 o 1 + √2 siguen siendo irracionales:</strong> si a un irracional le sumas un racional, o lo multiplicas por un racional distinto de 0, sigue siendo irracional.</li>
+          <li><strong>−6/3 = −2</strong> es entero, de ℤ, aunque esté escrito como fracción.</li>
+        </ul>
+      </div>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto</h3>
+        <p>Escribe el menor conjunto numérico al que pertenece cada número: 15/3, −4, 1,3<span class="ov">6</span>, <span class="m"><span class="rad"><sup class="ri">3</sup><span class="rs">√</span><span class="rr">5</span></span></span>, √9.</p>
+        <ol>
+          <li><strong>15/3</strong> = 5, que es natural: <strong>ℕ</strong>.</li>
+          <li><strong>−4</strong> es entero negativo: <strong>ℤ</strong>.</li>
+          <li><strong>1,3<span class="ov">6</span></strong> es periódico mixto, se puede escribir como fracción: <strong>ℚ</strong>.</li>
+          <li><strong><span class="rad"><sup class="ri">3</sup><span class="rs">√</span><span class="rr">5</span></span></strong> no es exacta, es un decimal ilimitado no periódico: <strong>𝕀</strong>.</li>
+          <li><strong>√9</strong> = 3: <strong>ℕ</strong>. Fíjate en que hay que calcular antes de clasificar.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+    </div>
+
+    <div class="section" id="t-intervalos">
+      <h2>Intervalos y entornos</h2>
+      <div class="tscroll"><table class="ct">
+        <tr><th>Intervalo</th><th>Conjunto</th><th>Extremos</th></tr>
+        <tr><td>(a, b)</td><td>{x ∈ ℝ / a &lt; x &lt; b}</td><td>abierto: no incluye a ni b</td></tr>
+        <tr><td>[a, b]</td><td>{x ∈ ℝ / a ≤ x ≤ b}</td><td>cerrado: incluye a y b</td></tr>
+        <tr><td>[a, b)</td><td>{x ∈ ℝ / a ≤ x &lt; b}</td><td>incluye a, no incluye b</td></tr>
+        <tr><td>(a, b]</td><td>{x ∈ ℝ / a &lt; x ≤ b}</td><td>no incluye a, incluye b</td></tr>
+        <tr><td>(−∞, a)</td><td>{x ∈ ℝ / x &lt; a}</td><td>semirrecta</td></tr>
+        <tr><td>[a, +∞)</td><td>{x ∈ ℝ / x ≥ a}</td><td>semirrecta</td></tr>
+      </table></div>
+      <p>En el dibujo, un punto <strong>hueco</strong> o un paréntesis indica que el extremo no se incluye, y un punto <strong>relleno</strong> o un corchete indica que sí. En −∞ y +∞ el paréntesis siempre es abierto.</p>
+      <p>Un <strong>entorno</strong> de centro c y radio r es el intervalo abierto que va de c − r a c + r:</p>
+      <div class="formula"><span class="fi">E(c, r) = (c − r, c + r)</span><span class="fi">centro c = <span class="fr"><span>a + b</span><span>2</span></span></span><span class="fi">radio r = <span class="fr"><span>b − a</span><span>2</span></span></span></div>
+      <p>La <strong>unión</strong> A ∪ B son los números que están en A o en B. La <strong>intersección</strong> A ∩ B son los que están a la vez en A y en B. Si no hay ninguno, el resultado es el conjunto vacío, ∅.</p>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto</h3>
+        <p>Escribe E(−5, 1) como intervalo, (−3, 4) como entorno y calcula (−5, 3) ∪ [2, 10] y (−5, 3) ∩ [2, 10].</p>
+        <ol>
+          <li><strong>E(−5, 1)</strong> = (−5 − 1, −5 + 1) = (−6, −4).</li>
+          <li><strong>(−3, 4):</strong> centro <span class="fr"><span>−3 + 4</span><span>2</span></span> = 0,5 y radio <span class="fr"><span>4 − (−3)</span><span>2</span></span> = 3,5. Es E(0,5; 3,5).</li>
+          <li><strong>Unión:</strong> dibuja los dos en la misma recta. Juntos cubren desde −5 (sin incluir) hasta 10 (incluido): (−5, 10].</li>
+          <li><strong>Intersección:</strong> la parte común va de 2 (incluido en el segundo) a 3 (sin incluir en el primero): [2, 3).</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+      <div class="row"><button class="btn" data-tab="experimenta">Probar con la recta interactiva</button></div>
+    </div>
+
+    <div class="section" id="t-potencias">
+      <h2>Propiedades de las potencias</h2>
+      <div class="formula"><span class="fi">a<sup>n</sup> · a<sup>m</sup> = a<sup>n+m</sup></span><span class="fi">a<sup>n</sup> : a<sup>m</sup> = a<sup>n−m</sup></span><span class="fi">(a<sup>n</sup>)<sup>m</sup> = a<sup>n·m</sup></span></div>
+      <div class="formula"><span class="fi">(a · b)<sup>n</sup> = a<sup>n</sup> · b<sup>n</sup></span><span class="fi">(a/b)<sup>n</sup> = a<sup>n</sup>/b<sup>n</sup></span><span class="fi">a<sup>0</sup> = 1</span><span class="fi">a<sup>−n</sup> = <span class="fr"><span>1</span><span>a<sup>n</sup></span></span></span></div>
+      <p>(−a)<sup>n</sup> es a<sup>n</sup> si n es par y −a<sup>n</sup> si n es impar.</p>
+    </div>
+
+    <div class="section" id="t-radicales">
+      <h2>Radicales</h2>
+      <p>Un radical es una potencia de exponente fraccionario. En <span class="m"><span class="rad"><sup class="ri">n</sup><span class="rs">√</span><span class="rr">a</span></span></span>, n es el <strong>índice</strong> y a el <strong>radicando</strong>.</p>
+      <div class="formula"><span class="fi">a<sup>m/n</sup> = <span class="rad"><sup class="ri">n</sup><span class="rs">√</span><span class="rr">a<sup>m</sup></span></span></span></div>
+      <ul class="clean">
+        <li><strong>Equivalentes:</strong> si multiplicas o divides el índice y el exponente del radicando por el mismo número, el radical no cambia: <span class="m"><span class="rad"><sup class="ri">5</sup><span class="rs">√</span><span class="rr">3<sup>4</sup></span></span> = <span class="rad"><sup class="ri">30</sup><span class="rs">√</span><span class="rr">3<sup>24</sup></span></span></span>.</li>
+        <li><strong>Índice común:</strong> el nuevo índice es el mcm de los índices, y cada exponente se multiplica por lo mismo que su índice.</li>
+        <li><strong>Introducir factores:</strong> el factor entra elevado al índice: <span class="m">a<span class="rad"><sup class="ri">n</sup><span class="rs">√</span><span class="rr">b</span></span> = <span class="rad"><sup class="ri">n</sup><span class="rs">√</span><span class="rr">a<sup>n</sup>b</span></span></span>.</li>
+        <li><strong>Extraer factores:</strong> sale todo lo que esté elevado a un exponente igual o mayor que el índice: <span class="m"><span class="rad"><sup class="ri">3</sup><span class="rs">√</span><span class="rr">a<sup>7</sup></span></span> = a<sup>2</sup><span class="rad"><sup class="ri">3</sup><span class="rs">√</span><span class="rr">a</span></span></span>, porque 7 = 3 · 2 + 1.</li>
+        <li><strong>Raíz de una raíz:</strong> se multiplican los índices: <span class="m"><span class="rad"><sup class="ri">m</sup><span class="rs">√</span><span class="rr"><span class="rad"><sup class="ri">n</sup><span class="rs">√</span><span class="rr">a</span></span></span></span> = <span class="rad"><sup class="ri">m·n</sup><span class="rs">√</span><span class="rr">a</span></span></span>.</li>
+        <li><strong>Producto y cociente:</strong> con el mismo índice, <span class="m"><span class="rad"><sup class="ri">n</sup><span class="rs">√</span><span class="rr">a</span></span> · <span class="rad"><sup class="ri">n</sup><span class="rs">√</span><span class="rr">b</span></span> = <span class="rad"><sup class="ri">n</sup><span class="rs">√</span><span class="rr">a · b</span></span></span>. Si los índices son distintos, primero reduce a índice común.</li>
+      </ul>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto</h3>
+        <p>Extrae factores de √72 y reduce a índice común √3 y <span class="m"><span class="rad"><sup class="ri">3</sup><span class="rs">√</span><span class="rr">2</span></span></span>.</p>
+        <ol>
+          <li><strong>Descompón:</strong> 72 = 2<sup>3</sup> · 3<sup>2</sup> = 2<sup>2</sup> · 3<sup>2</sup> · 2.</li>
+          <li><strong>Extrae</strong> lo que tiene exponente 2: √72 = 2 · 3 · √2 = 6√2.</li>
+          <li><strong>Índice común:</strong> mcm(2, 3) = 6. Como 6 = 2 · 3, el exponente de √3 se multiplica por 3: √3 = <span class="rad"><sup class="ri">6</sup><span class="rs">√</span><span class="rr">3<sup>3</sup></span></span>.</li>
+          <li>Y como 6 = 3 · 2: <span class="rad"><sup class="ri">3</sup><span class="rs">√</span><span class="rr">2</span></span> = <span class="rad"><sup class="ri">6</sup><span class="rs">√</span><span class="rr">2<sup>2</sup></span></span>.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+    </div>
+
+    <div class="section" id="t-opradicales">
+      <h2>Suma y resta de radicales</h2>
+      <p>Solo se pueden sumar o restar radicales <strong>semejantes</strong>: los que tienen el mismo índice y el mismo radicando. Se suman sus coeficientes:</p>
+      <div class="formula"><span class="fi">b<span class="rad"><sup class="ri">n</sup><span class="rs">√</span><span class="rr">a</span></span> ± c<span class="rad"><sup class="ri">n</sup><span class="rs">√</span><span class="rr">a</span></span> = (b ± c)<span class="rad"><sup class="ri">n</sup><span class="rs">√</span><span class="rr">a</span></span></span></div>
+      <p>Muchas veces no parecen semejantes hasta que extraes factores.</p>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto</h3>
+        <p>Calcula 3√2 − √32 + 7√8.</p>
+        <ol>
+          <li><strong>Extrae factores:</strong> √32 = √(2<sup>4</sup> · 2) = 4√2 y √8 = √(2<sup>2</sup> · 2) = 2√2.</li>
+          <li><strong>Sustituye:</strong> 3√2 − 4√2 + 7 · 2√2 = 3√2 − 4√2 + 14√2.</li>
+          <li><strong>Suma los coeficientes:</strong> (3 − 4 + 14)√2 = 13√2.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+    </div>
+
+    <div class="section" id="t-racionalizar">
+      <h2>Racionalización</h2>
+      <p>Racionalizar es conseguir una expresión equivalente sin raíces en el denominador.</p>
+      <p><strong>Caso 1:</strong> hay un radical como factor del denominador. Multiplica arriba y abajo por el radical con el mismo índice cuyo exponente complete el del radicando hasta el índice.</p>
+      <p><strong>Caso 2:</strong> el denominador es un binomio con raíces cuadradas. Multiplica arriba y abajo por el <strong>conjugado</strong> (a + b pasa a a − b), porque (a + b)(a − b) = a<sup>2</sup> − b<sup>2</sup>.</p>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto</h3>
+        <p>Racionaliza <span class="fr"><span>3</span><span>2√6</span></span> y <span class="fr"><span>3</span><span>2 + √5</span></span>.</p>
+        <ol>
+          <li><strong>Caso 1:</strong> multiplica por √6: <span class="fr"><span>3√6</span><span>2√6 · √6</span></span> = <span class="fr"><span>3√6</span><span>12</span></span> = <span class="fr"><span>√6</span><span>4</span></span>.</li>
+          <li><strong>Caso 2:</strong> el conjugado de 2 + √5 es 2 − √5. Multiplica arriba y abajo: <span class="fr"><span>3(2 − √5)</span><span>(2 + √5)(2 − √5)</span></span>.</li>
+          <li><strong>Denominador:</strong> 2<sup>2</sup> − (√5)<sup>2</sup> = 4 − 5 = −1.</li>
+          <li><strong>Resultado:</strong> <span class="fr"><span>3(2 − √5)</span><span>−1</span></span> = −6 + 3√5.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+    </div>
+
+    <div class="section" id="t-logaritmos">
+      <h2>Logaritmos</h2>
+      <p>Si a &gt; 0, a ≠ 1 y b &gt; 0:</p>
+      <div class="formula"><span class="fi">log<sub>a</sub> b = x&nbsp;&nbsp;⇔&nbsp;&nbsp;a<sup>x</sup> = b</span></div>
+      <p>El logaritmo es el exponente al que hay que elevar la base para obtener el número. log<sub>2</sub> 8 = 3 porque 2<sup>3</sup> = 8.</p>
+      <ul class="clean">
+        <li>log<sub>a</sub> a = 1, log<sub>a</sub> 1 = 0 y log<sub>a</sub> a<sup>n</sup> = n.</li>
+        <li><strong>Logaritmo decimal:</strong> base 10, se escribe log b, sin la base.</li>
+        <li><strong>Logaritmo neperiano:</strong> base e, se escribe ln b.</li>
+      </ul>
+      <div class="formula"><span class="fi">log<sub>a</sub>(b · c) = log<sub>a</sub> b + log<sub>a</sub> c</span><span class="fi">log<sub>a</sub>(b/c) = log<sub>a</sub> b − log<sub>a</sub> c</span></div>
+      <div class="formula"><span class="fi">log<sub>a</sub> b<sup>n</sup> = n · log<sub>a</sub> b</span><span class="fi">log<sub>a</sub> <span class="rad"><sup class="ri">n</sup><span class="rs">√</span><span class="rr">b<sup>m</sup></span></span> = <span class="fr"><span>m</span><span>n</span></span> log<sub>a</sub> b</span></div>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto</h3>
+        <p>Calcula log<sub>3</sub> <span class="rad"><sup class="ri">5</sup><span class="rs">√</span><span class="rr">81</span></span> y, sabiendo que log 2 = 0,301, calcula log 20.</p>
+        <ol>
+          <li><strong>Escribe el número como potencia de la base:</strong> 81 = 3<sup>4</sup>, así que <span class="rad"><sup class="ri">5</sup><span class="rs">√</span><span class="rr">81</span></span> = 3<sup>4/5</sup>.</li>
+          <li><strong>Aplica la definición:</strong> log<sub>3</sub> 3<sup>4/5</sup> = <span class="fr"><span>4</span><span>5</span></span>.</li>
+          <li><strong>Descompón 20</strong> usando 2 y 10: 20 = 2 · 10.</li>
+          <li><strong>Propiedad del producto:</strong> log 20 = log 2 + log 10 = 0,301 + 1 = 1,301.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+    </div>
+    <div class="row"><button class="btn primary" data-tab="practica">Ir a practicar</button></div>
+  </section>
+
+  <!-- ================= EXPERIMENTA ================= -->
+  <section class="panel" id="experimenta" role="tabpanel" aria-labelledby="tab-experimenta" hidden>
+    <div class="section">
+      <h2>Intervalos en la recta</h2>
+      <p>Mueve los extremos de A y B, decide si se incluyen y mira cómo cambian su escritura, su unión y su intersección.</p>
+    </div>
+    <div class="card" id="ivLab"></div>
+    <div class="card">
+      <h3>Para pensar</h3>
+      <ul class="clean">
+        <li>Haz que A y B solo compartan un número. ¿Cómo se escribe la intersección?</li>
+        <li>Haz que se toquen en un extremo pero que ninguno lo incluya. ¿Qué pasa con la unión?</li>
+        <li>¿Cuál es el centro y el radio de A cuando sus dos extremos son abiertos?</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= PRACTICA ================= -->
+  <section class="panel" id="practica" role="tabpanel" aria-labelledby="tab-practica" hidden>
+    <div id="pHome" class="panel">
+      <div class="section">
+        <h2>Elige cómo practicar</h2>
+        <p>Escribe los números como enteros, fracciones (3/4) o decimales (0,75 o 0'75). Los intervalos, con paréntesis y corchetes, por ejemplo (−2, 5] o [3, +∞). Si un extremo tiene decimales, separa con punto y coma: (0,5; 3,5).</p>
+      </div>
+      <div class="modes">
+        <button class="mode main" data-mode="completa"><strong>Sesión completa</strong><span>10 ejercicios de todo el tema, de menos a más. Unos 20 minutos.</span></button>
+        <button class="mode" data-mode="1"><strong>Conjuntos numéricos</strong><span>ℕ, ℤ, ℚ, 𝕀 y tipos de decimales.</span></button>
+        <button class="mode" data-mode="2"><strong>Intervalos y entornos</strong><span>Escritura, dibujo, entornos, unión e intersección.</span></button>
+        <button class="mode" data-mode="3"><strong>Potencias y radicales</strong><span>Exponentes fraccionarios, índice común, extraer e introducir factores.</span></button>
+        <button class="mode" data-mode="4"><strong>Operaciones y racionalización</strong><span>Sumas de radicales, productos y racionalizar.</span></button>
+        <button class="mode" data-mode="5"><strong>Logaritmos</strong><span>Definición, ecuaciones sencillas y propiedades.</span></button>
+      </div>
+      <div class="card" id="history"></div>
+    </div>
+    <div id="pRun" class="card" hidden></div>
+    <div id="pSum" class="panel" hidden></div>
+  </section>
+  </main>
+</div>
+
+
+<script>
+// BEGIN-LOGIC
+/* ---------- Fracciones exactas ---------- */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}
+function F(n,d){if(d===undefined)d=1;if(d===0)throw new Error('denominador 0');if(d<0){n=-n;d=-d;}const g=gcd(n,d);return {n:n/g,d:d/g};}
+const add=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d);
+const sub=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d);
+const mul=(a,b)=>F(a.n*b.n,a.d*b.d);
+const eqF=(a,b)=>a.n*b.d===b.n*a.d;
+const val=a=>a.n/a.d;
+const ONE=F(1);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const range=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r;};
+
+/* ---------- Formato español ---------- */
+function decES(x,max){if(max===undefined)max=4;let s=(Math.round(x*Math.pow(10,max))/Math.pow(10,max)).toFixed(max);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return s.replace('.',',');}
+function exactDec(f,places){const y=f.n*Math.pow(10,places)/f.d;return Math.abs(y-Math.round(y))<1e-9;}
+function frH(n,d){const m=x=>String(x).replace(/^-/,"−");return d===1?m(n):`<span class="fr"><span>${m(n)}</span><span>${d}</span></span>`;}
+function fH(f){return frH(f.n,f.d);}
+function decOf(f){return exactDec(f,4)?'= '+decES(val(f),4):'≈ '+decES(val(f),3);}
+// fracción sin simplificar, su simplificada si cambia y su decimal
+function show(n,d){const f=F(n,d);let s=frH(n,d);if(f.d!==d&&d!==1)s+=' = '+fH(f);if(f.d!==1)s+=' '+decOf(f);return s;}
+function showF(f){return show(f.n,f.d);}
+function dH(f){return decES(val(f),4);} // decimal en texto
+function pct(f){return decES(val(f)*100,2)+' %';}
+
+/* ---------- Lectura y corrección de respuestas ---------- */
+function toFracDec(t,extra){let neg=t[0]==='-';if(neg)t=t.slice(1);if(t[0]==='.')t='0'+t;const parts=t.split('.');const fp=parts[1]||'';const n=parseInt(parts[0]+fp,10);return F(neg?-n:n,Math.pow(10,fp.length+extra));}
+function parseAns(raw){
+  let s=String(raw==null?'':raw).trim().replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/:/g,'/').replace(/['’´`]/g,',');
+  if(!s)return null;
+  let m;
+  if((m=s.match(/^(-?\d+)\/(-?\d+)$/))){const n=+m[1],d=+m[2];if(d===0)return {err:'den0'};return {kind:'frac',f:F(n,d),raw:s};}
+  if((m=s.match(/^(-?\d*[.,]?\d+)%$/))){const t=m[1].replace(',','.');const dec=(t.split('.')[1]||'').length;return {kind:'pct',f:toFracDec(t,2),places:dec+2,raw:s};}
+  if(/^-?\d*[.,]?\d+$/.test(s)){const t=s.replace(',','.');const dec=(t.split('.')[1]||'').length;return {kind:'dec',f:toFracDec(t,0),places:dec,raw:s};}
+  return {err:'formato'};
+}
+// 'exact' | 'approx' | false. Se aceptan decimales redondeados (al menos 2 cifras) si el valor exacto no es un decimal de esa longitud.
+function sameValue(p,t){
+  if(eqF(p.f,t))return 'exact';
+  if(p.kind==='frac')return false;
+  if(p.places>=2&&!exactDec(t,p.places)&&Math.abs(val(p.f)-val(t))<=0.5*Math.pow(10,-p.places)+1e-12)return 'approx';
+  return false;
+}
+function showRaw(p){return p.raw.replace(/\./g,',').replace('%',' %');}
+/* ---------- Corrección numérica ---------- */
+function checkNum(step,raw){
+  const p=parseAns(raw);
+  if(!p)return {status:'empty',msg:'Escribe tu respuesta antes de comprobar.'};
+  if(p.err==='den0')return {status:'format',msg:'El denominador de una fracción no puede ser 0.'};
+  if(p.err)return {status:'format',msg:'No entiendo ese formato. Escribe un número entero (−3), una fracción (3/4) o un decimal (0,75).'};
+  const s=sameValue(p,step.ans);
+  if(s)return {status:'ok',approx:s==='approx',p};
+  for(const m of step.mistakes||[]){if(!eqF(m.val,step.ans)&&sameValue(p,m.val))return {status:'bad',msg:m.msg,p};}
+  if(step.ans.n!==0&&eqF(p.f,F(-step.ans.n,step.ans.d)))return {status:'bad',msg:'El número es correcto, pero el signo no. Revisa los signos.',p};
+  return {status:'bad',msg:step.why||'No coincide con el resultado.',p};
+}
+
+/* ---------- Intervalos ---------- */
+const INF=Infinity;
+function toF(x){for(let d=1;d<=200;d++){const n=Math.round(x*d);if(Math.abs(n-x*d)<1e-9)return F(n,d);}return null;}
+function numTxt(x){if(x===INF)return '+∞';if(x===-INF)return '−∞';const f=toF(x);const sg=x<0?'−':'';
+  if(f.d===1)return sg+Math.abs(f.n);if(f.d===2||f.d===4||f.d===5||f.d===10)return sg+decES(Math.abs(x),3);return sg+Math.abs(f.n)+'/'+f.d;}
+const hasDec=x=>isFinite(x)&&numTxt(x).indexOf(',')>=0;
+function ivN(I){if(I.empty)return I;if(I.pt!==undefined)return I;if(I.lo===I.hi&&I.lc&&I.hc)return {pt:I.lo};if(I.lo>I.hi||(I.lo===I.hi))return {empty:true};return I;}
+function ivTxt(I){I=ivN(I);if(I.empty)return '∅';if(I.pt!==undefined)return `{${numTxt(I.pt)}}`;
+  const sep=hasDec(I.lo)||hasDec(I.hi)?'; ':', ';return `${I.lc?'[':'('}${numTxt(I.lo)}${sep}${numTxt(I.hi)}${I.hc?']':')'}`;}
+function setTxt(I){if(I.lo===-INF&&I.hi===INF)return 'ℝ (todos los números reales)';if(I.lo===-INF)return `{x ∈ ℝ / x ${I.hc?'≤':'&lt;'} ${numTxt(I.hi)}}`;if(I.hi===INF)return `{x ∈ ℝ / x ${I.lc?'≥':'&gt;'} ${numTxt(I.lo)}}`;
+  return `{x ∈ ℝ / ${numTxt(I.lo)} ${I.lc?'≤':'&lt;'} x ${I.hc?'≤':'&lt;'} ${numTxt(I.hi)}}`;}
+function inIv(x,I){I=ivN(I);if(I.empty)return false;if(I.pt!==undefined)return Math.abs(x-I.pt)<1e-12;
+  return (x>I.lo||(I.lc&&x===I.lo))&&(x<I.hi||(I.hc&&x===I.hi));}
+function ivInter(A,B){let lo,lc,hi,hc;
+  if(A.lo>B.lo){lo=A.lo;lc=A.lc;}else if(B.lo>A.lo){lo=B.lo;lc=B.lc;}else{lo=A.lo;lc=A.lc&&B.lc;}
+  if(A.hi<B.hi){hi=A.hi;hc=A.hc;}else if(B.hi<A.hi){hi=B.hi;hc=B.hc;}else{hi=A.hi;hc=A.hc&&B.hc;}
+  return ivN({lo,hi,lc,hc});}
+function ivUnion(A,B){
+  const gap=(X,Y)=>X.hi<Y.lo||(X.hi===Y.lo&&!X.hc&&!Y.lc);
+  if(gap(A,B)||gap(B,A))return null;
+  let lo,lc,hi,hc;
+  if(A.lo<B.lo){lo=A.lo;lc=A.lc;}else if(B.lo<A.lo){lo=B.lo;lc=B.lc;}else{lo=A.lo;lc=A.lc||B.lc;}
+  if(A.hi>B.hi){hi=A.hi;hc=A.hc;}else if(B.hi>A.hi){hi=B.hi;hc=B.hc;}else{hi=A.hi;hc=A.hc||B.hc;}
+  return {lo,hi,lc:lo===-INF?false:lc,hc:hi===INF?false:hc};}
+function sameIv(a,b){a=ivN(a);b=ivN(b);if(a.empty||b.empty)return !!(a.empty&&b.empty);
+  if(a.pt!==undefined||b.pt!==undefined)return a.pt!==undefined&&b.pt!==undefined&&Math.abs(a.pt-b.pt)<1e-9;
+  const eq=(x,y)=>x===y||Math.abs(x-y)<1e-9;
+  return eq(a.lo,b.lo)&&eq(a.hi,b.hi)&&(a.lo===-INF||a.lc===b.lc)&&(a.hi===INF||a.hc===b.hc);}
+function numPart(t){if(t==='N')return -INF;if(t==='P')return INF;const p=parseAns(t);if(!p||p.err)return null;return val(p.f);}
+function parseIv(raw){
+  let s=String(raw==null?'':raw).trim().replace(/\s+/g,'').replace(/[−–]/g,'-').toLowerCase();
+  if(!s)return null;
+  if(/^(∅|ø|vacio|vacío|\{\}|conjuntovacio|conjuntovacío)$/.test(s))return {empty:true};
+  s=s.replace(/(-?)\+?(∞|infinito|inf|oo)/g,(m,neg)=>neg?'N':'P');
+  let m=s.match(/^\{([^{}]+)\}$/);if(m){const v=numPart(m[1]);if(v===null||!isFinite(v))return {err:'No entiendo el número de dentro de las llaves.'};return {pt:v};}
+  m=s.match(/^([\[(\]])(.+)([\])\[])$/);
+  if(!m)return {err:'Escribe el intervalo con paréntesis o corchetes, por ejemplo (−2, 5] o [3, +∞). Para un solo número usa llaves, como {5}, y para el conjunto vacío escribe ∅ o «vacío».'};
+  const lc=m[1]==='[',hc=m[3]===']';let parts;const inner=m[2];
+  if(inner.indexOf(';')>=0)parts=inner.split(';');
+  else{const cs=inner.split(',');if(cs.length===2)parts=cs;else if(cs.length===4)parts=[cs[0]+','+cs[1],cs[2]+','+cs[3]];
+    else return {err:'Si algún extremo lleva decimales, separa los extremos con punto y coma, por ejemplo (0,5; 3,5), o escribe el decimal con apóstrofo, 0\'5.'};}
+  if(parts.length!==2)return {err:'Un intervalo tiene dos extremos separados por una coma.'};
+  const a=numPart(parts[0]),b=numPart(parts[1]);if(a===null||b===null)return {err:'No entiendo alguno de los extremos.'};
+  return {lo:a,hi:b,lc,hc};
+}
+function checkIv(step,raw){
+  const r=parseIv(raw);if(!r)return {status:'empty',msg:'Escribe tu respuesta antes de comprobar.'};
+  if(r.err)return {status:'format',msg:r.err};
+  const T=ivN(step.iv);const raw2=String(raw).trim();
+  if(r.lo!==undefined){
+    if((r.lo===-INF&&r.lc)||(r.hi===INF&&r.hc))return {status:'bad',msg:'En −∞ y +∞ el paréntesis siempre es abierto: el infinito no es un número que se pueda incluir.',raw:raw2};
+    if(r.lo>r.hi)return {status:'bad',msg:'El extremo de la izquierda tiene que ser el menor.',raw:raw2};
+    if(r.lo===INF||r.hi===-INF)return {status:'bad',msg:'−∞ va siempre a la izquierda y +∞ a la derecha.',raw:raw2};
+  }
+  if(sameIv(r,T))return {status:'ok',raw:raw2};
+  for(const m of step.imistakes||[]){if(!sameIv(m.iv,T)&&sameIv(r,m.iv))return {status:'bad',msg:m.msg,raw:raw2};}
+  const R=ivN(r);
+  if(T.empty)return {status:'bad',msg:'Los intervalos no tienen ningún número en común: el resultado es el conjunto vacío, ∅.',raw:raw2};
+  if(T.pt!==undefined)return {status:'bad',msg:`Solo hay un número que cumple la condición, el ${numTxt(T.pt)}. Se escribe con llaves: {${numTxt(T.pt)}}.`,raw:raw2};
+  if(R.lo!==undefined&&Math.abs(R.lo-T.lo)<1e-9&&Math.abs(R.hi-T.hi)<1e-9){
+    const bits=[];if(isFinite(T.lo)&&R.lc!==T.lc)bits.push(`el ${numTxt(T.lo)} ${T.lc?'sí':'no'} está incluido, así que lleva ${T.lc?'corchete':'paréntesis'}`);
+    if(isFinite(T.hi)&&R.hc!==T.hc)bits.push(`el ${numTxt(T.hi)} ${T.hc?'sí':'no'} está incluido, así que lleva ${T.hc?'corchete':'paréntesis'}`);
+    return {status:'bad',msg:`Los extremos son correctos, pero ${bits.join(', y ')}.`,raw:raw2};}
+  return {status:'bad',msg:step.why||'No coincide con el resultado.',raw:raw2};
+}
+function checkStep(step,raw){return step.iv?checkIv(step,raw):checkNum(step,raw);}
+
+/* ---------- Dibujos y escritura ---------- */
+function rad(n,inner){return `<span class="rad">${n&&n!==2?`<sup class="ri">${n}</sup>`:''}<span class="rs">√</span><span class="rr">${inner}</span></span>`;}
+const pw=(b,e)=>e===1?`${b}`:`${b}<sup>${e}</sup>`;
+const sgn=n=>n<0?'−'+Math.abs(n):String(n);
+const pb=b=>b<0?`(${sgn(b)})`:String(b);
+const mcm=(a,b)=>a/gcd(a,b)*b;
+function lineSVG(items,opt){ // items: [{I,label,cls,row}]
+  opt=opt||{};let fin=[];for(const it of items){const I=ivN(it.I);if(I.empty)continue;if(I.pt!==undefined){fin.push(I.pt);continue;}if(isFinite(I.lo))fin.push(I.lo);if(isFinite(I.hi))fin.push(I.hi);}
+  if(!fin.length)fin=[0];let a=Math.floor(Math.min(...fin))-2,b=Math.ceil(Math.max(...fin))+2;if(b-a<8){const e=Math.ceil((8-(b-a))/2);a-=e;b+=e;}
+  const rows=Math.max(...items.map((it,k)=>it.row!==undefined?it.row:k))+1;
+  const W=620,L=30,Rr=30,rowH=44,H=40+rows*rowH;const x=v=>L+(W-L-Rr)*(v-a)/(b-a);const axisY=H-28;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Recta real">`;
+  s+=`<line class="ax" x1="${L-14}" x2="${W-Rr+14}" y1="${axisY}" y2="${axisY}" style="stroke:var(--muted);stroke-width:1.5"/>`;
+  const step=b-a>24?2:1;for(let v=Math.ceil(a/step)*step;v<=b;v+=step)s+=`<line class="ax" x1="${x(v)}" x2="${x(v)}" y1="${axisY-5}" y2="${axisY+5}" style="stroke:var(--muted)"/>${opt.noNums?'':`<text class="axl" x="${x(v)}" y="${axisY+20}" text-anchor="middle">${sgn(v)}</text>`}`;
+  for(const v of fin)if(Math.abs(v-Math.round(v))>1e-9&&!opt.noNums)s+=`<text class="axl" x="${x(v)}" y="${axisY+20}" text-anchor="middle">${numTxt(v)}</text>`;
+  const labeled={};
+  items.forEach((it,k)=>{const I=ivN(it.I);const r=it.row!==undefined?it.row:k;const y=22+r*rowH;const cls=it.cls||'iv1';
+    const lab=t=>{if(it.label&&!labeled[r]){labeled[r]=1;s+=`<text class="t-txt" x="${Math.max(L,Math.min(t,W-110))}" y="${y-12}">${it.label}</text>`;}};
+    if(I.empty){lab(L);s+=`<text class="axl" x="${L+70}" y="${y-12}">vacío</text>`;return;}
+    if(I.pt!==undefined){s+=`<line class="ax" x1="${x(I.pt)}" x2="${x(I.pt)}" y1="${y}" y2="${axisY}" style="stroke:var(--line);stroke-dasharray:3 3"/><circle cx="${x(I.pt)}" cy="${y}" r="7" class="${cls}f"/>`;lab(x(I.pt)-10);return;}
+    const x1=isFinite(I.lo)?x(I.lo):L-14,x2=isFinite(I.hi)?x(I.hi):W-Rr+14;
+    s+=`<line class="${cls}" x1="${x1}" x2="${x2}" y1="${y}" y2="${y}"/>`;
+    if(!isFinite(I.lo))s+=`<path class="${cls}f" d="M${x1-2},${y} l10,-7 l0,14 z"/>`;
+    if(!isFinite(I.hi))s+=`<path class="${cls}f" d="M${x2+2},${y} l-10,-7 l0,14 z"/>`;
+    for(const [v,c] of [[I.lo,I.lc],[I.hi,I.hc]])if(isFinite(v)){s+=`<line class="ax" x1="${x(v)}" x2="${x(v)}" y1="${y}" y2="${axisY}" style="stroke:var(--line);stroke-dasharray:3 3"/><circle cx="${x(v)}" cy="${y}" r="7" class="${c?cls+'f':cls+'o'}" style="${c?'':'stroke-width:3'}"/>`;}
+    lab(x1);
+  });
+  return `<div class="tscroll">${s}</svg></div>`;
+}
+
+/* ---------- Categorías y niveles ---------- */
+const CATS={
+  conjuntos:{name:'Conjuntos numéricos',go:'t-conjuntos'},
+  decimales:{name:'Tipos de números decimales',go:'t-conjuntos'},
+  intervalos:{name:'Intervalos',go:'t-intervalos'},
+  entornos:{name:'Entornos',go:'t-intervalos'},
+  opint:{name:'Unión e intersección de intervalos',go:'t-intervalos'},
+  potencias:{name:'Propiedades de las potencias',go:'t-potencias'},
+  radicales:{name:'Radicales y exponentes fraccionarios',go:'t-radicales'},
+  extraer:{name:'Extraer e introducir factores',go:'t-radicales'},
+  opradic:{name:'Operaciones con radicales',go:'t-opradicales'},
+  racional:{name:'Racionalización',go:'t-racionalizar'},
+  logdef:{name:'Definición de logaritmo',go:'t-logaritmos'},
+  logprop:{name:'Propiedades de los logaritmos',go:'t-logaritmos'}
+};
+const GO_NAMES={'t-conjuntos':'Conjuntos numéricos','t-intervalos':'Intervalos y entornos','t-potencias':'Potencias','t-radicales':'Radicales','t-opradicales':'Suma de radicales','t-racionalizar':'Racionalización','t-logaritmos':'Logaritmos'};
+const LEVELS={1:'Conjuntos numéricos',2:'Intervalos y entornos',3:'Potencias y radicales',4:'Operaciones y racionalización',5:'Logaritmos'};
+const NUM=(v,mistakes,why,sol,q)=>({q,ans:v,mistakes:mistakes||[],why,sol});
+
+/* ---------- Nivel 1: conjuntos ---------- */
+const SETS=['ℕ (naturales)','ℤ (enteros)','ℚ (racionales)','𝕀 (irracionales)'];
+const NOSQ=[2,3,5,6,7,10,11,13];
+const ITEMS=[
+  ()=>{const k=rnd(2,30);return {h:`${k}`,t:0,e:`${k} es un número natural.`};},
+  ()=>{const a=rnd(2,9),b=rnd(2,6);return {h:frH(a*b,b),t:0,e:`${a*b}/${b} = ${a}, que es natural.`};},
+  ()=>{const k=rnd(2,9);return {h:rad(2,k*k),t:0,e:`√${k*k} = ${k}, que es natural.`};},
+  ()=>{const k=rnd(2,5);return {h:rad(3,k*k*k),t:0,e:`La raíz cúbica de ${k*k*k} es ${k}, que es natural.`};},
+  ()=>{const k=rnd(1,30);return {h:`−${k}`,t:1,e:`−${k} es un entero negativo.`};},
+  ()=>{const k=rnd(2,9);return {h:`−${rad(2,k*k)}`,t:1,e:`−√${k*k} = −${k}, que es entero negativo.`};},
+  ()=>{const a=rnd(2,9),b=rnd(2,6);return {h:`−${frH(a*b,b)}`,t:1,e:`−${a*b}/${b} = −${a}, que es entero negativo.`};},
+  ()=>{const k=rnd(2,4);return {h:rad(3,`−${k*k*k}`),t:1,e:`La raíz cúbica de −${k*k*k} es −${k}, porque (−${k})³ = −${k*k*k}.`};},
+  ()=>{let a,b;do{a=rnd(1,30);b=rnd(2,12);}while(gcd(a,b)!==1);const neg=Math.random()<0.4;return {h:`${neg?'−':''}${frH(a,b)}`,t:2,e:`Es una fracción que no da un número entero.`};},
+  ()=>{const x=(rnd(1,99)+rnd(1,99)/100);return {h:decES(x,2),t:2,e:'Es un decimal exacto: se puede escribir como fracción.'};},
+  ()=>{const a=rnd(0,9),p=rnd(1,9);return {h:`${a},<span class="ov">${p}</span>`,t:2,e:'Es un decimal periódico: se puede escribir como fracción.'};},
+  ()=>{const k=pick(NOSQ);return {h:rad(2,k),t:3,e:`${k} no es un cuadrado perfecto: √${k} es un decimal ilimitado no periódico.`};},
+  ()=>{const k=pick([2,3,4,5,6,7,9,10]);return {h:rad(3,k),t:3,e:`${k} no es un cubo perfecto: su raíz cúbica es un decimal ilimitado no periódico.`};},
+  ()=>pick([{h:'π',t:3,e:'π es irracional: 3,14159265… no tiene periodo.'},{h:'π/2',t:3,e:'π es irracional, y la mitad de un irracional sigue siendo irracional.'},{h:'e',t:3,e:'El número e = 2,71828… es irracional.'},{h:`1 + ${rad(2,2)}`,t:3,e:'√2 es irracional, y sumarle 1 no lo hace racional.'},{h:'1,0100100010…',t:3,e:'Tiene infinitas cifras decimales sin periodo.'},{h:`−${rad(2,3)}`,t:3,e:'√3 es irracional; con el signo menos sigue siéndolo.'}])
+];
+function setMsg(t,i,e){
+  if(t===0)return i===3?`No es irracional. ${e}`:`Pertenece también a ese conjunto, pero el menor es ℕ. ${e}`;
+  if(t===1)return i===0?`Es negativo, y en ℕ no hay negativos. ${e}`:i===2?`Pertenece a ℚ, pero el menor conjunto es ℤ. ${e}`:`No es irracional. ${e}`;
+  if(t===2)return i===3?`Se puede escribir como fracción, así que no es irracional. ${e}`:`No es un número entero. ${e}`;
+  return `No se puede escribir como fracción de enteros. ${e}`;
+}
+function genConjunto(){
+  const fs=[...ITEMS];const a=pick(fs)();let b;do{b=pick(fs)();}while(b.t===a.t&&Math.random()<0.7);
+  const st=it=>({q:`¿Cuál es el menor conjunto numérico al que pertenece <span class="m">${it.h}</span>?`,choice:{opts:SETS,ans:it.t,msgs:SETS.map((_,i)=>setMsg(it.t,i,it.e))},why:it.e,sol:`${it.e} El menor conjunto es ${SETS[it.t].split(' ')[0]}.`});
+  const sol=[a,b].map(it=>`<span class="m">${it.h}</span>: ${SETS[it.t].split(' ')[0]}. ${it.e}`).join('<br>');
+  return {cat:'conjuntos',text:'Di cuál es el menor conjunto numérico (ℕ, ℤ, ℚ o 𝕀) al que pertenece cada número. Si se puede calcular, calcula primero.',
+    steps:[st(a),st(b)],hints:['Calcula primero: una raíz exacta o una fracción que da entero ya no es lo que parece.','Recuerda ℕ ⊂ ℤ ⊂ ℚ. Los irracionales son los que no se pueden escribir como fracción: raíces no exactas, π, e…',sol],meta:{type:'set'}};
+}
+const DTYPES=['Exacto','Periódico puro','Periódico mixto','Ilimitado no periódico'];
+function genDecimal(){
+  const t=rnd(0,3);let h;
+  if(t===0){const a=rnd(0,60);const d=rnd(1,3);let dec=String(rnd(1,Math.pow(10,d)-1)).padStart(d,'0');if(dec.endsWith('0'))dec=dec.slice(0,-1)+'5';h=`${a},${dec}`;}
+  else if(t===1){const a=rnd(0,60);let p;do{p=String(rnd(1,98));}while(/^(\d)\1$/.test(p)||p==='9');h=`${a},<span class="ov">${p}</span>`;}
+  else if(t===2){const a=rnd(0,60);let p,ap;do{p=String(rnd(1,8));ap=String(rnd(0,99)).padStart(rnd(1,2),'0');}while(ap.slice(-1)===p.slice(-1));h=`${a},${ap}<span class="ov">${p}</span>`;}
+  else h=pick(['1,0100100010…','0,123456789101112…','2,02002000200002…','5,1213141516…','π = 3,14159265…']);
+  const e=['Tiene un número finito de cifras decimales.','El periodo empieza justo después de la coma.','Antes del periodo hay cifras que no se repiten (anteperiodo).','Tiene infinitas cifras decimales y no hay ningún grupo que se repita.'][t];
+  const cls=t===3?1:0;
+  return {cat:'decimales',text:`Fíjate en el número <span class="m">${h}</span>. La raya encima marca el periodo, las cifras que se repiten sin fin.`,
+    steps:[
+      {q:'¿Qué tipo de número decimal es?',choice:{opts:DTYPES,ans:t,msgs:DTYPES.map((_,i)=>e)},why:e,sol:`${DTYPES[t]}: ${e.toLowerCase()}`},
+      {q:'¿Es racional o irracional?',choice:{opts:['Racional (ℚ)','Irracional (𝕀)'],ans:cls,msgs:[`Los decimales ilimitados no periódicos no se pueden escribir como fracción: son irracionales.`,`Los decimales exactos y los periódicos se pueden escribir como fracción: son racionales.`]},why:'Exactos y periódicos son racionales; los ilimitados no periódicos, irracionales.',sol:cls?'Irracional: ilimitado y sin periodo.':'Racional: se puede escribir como fracción.'}],
+    hints:['Mira si las cifras decimales se acaban, si hay periodo y dónde empieza.',`Es ${DTYPES[t].toLowerCase()}. ${e}`,`${DTYPES[t]}. ${cls?'Es irracional.':'Es racional.'}`],meta:{type:'dec'}};
+}
+
+/* ---------- Nivel 2: intervalos ---------- */
+function randIv(allowInf){
+  const k=allowInf?rnd(0,5):rnd(0,3);let a=rnd(-9,6),b=a+rnd(2,8);
+  if(Math.random()<0.15){a=rnd(-3,4)+pick([1,2])/3;b=Math.ceil(a)+rnd(1,6);}
+  if(k===4)return {lo:-INF,hi:b,lc:false,hc:Math.random()<0.5};
+  if(k===5)return {lo:a,hi:INF,lc:Math.random()<0.5,hc:false};
+  return {lo:a,hi:b,lc:k===1||k===2,hc:k===1||k===3};
+}
+function flips(I){const out=[];const f=(lc,hc)=>({lo:I.lo,hi:I.hi,lc:isFinite(I.lo)?lc:false,hc:isFinite(I.hi)?hc:false});
+  const all=f(!I.lc,!I.hc);if(!sameIv(all,I))out.push({iv:all,msg:'Has cambiado paréntesis por corchetes. Recuerda: «&lt;» y «&gt;» no incluyen el extremo (paréntesis); «≤» y «≥» sí lo incluyen (corchete).'});return out;}
+function genDesig(){
+  const I=randIv(true);const sol=`${setTxt(I)} = ${ivTxt(I)}`;
+  return {cat:'intervalos',text:`Escribe en forma de intervalo el conjunto <span class="m">${setTxt(I)}</span>.`,
+    steps:[{q:'Intervalo:',iv:I,imistakes:flips(I),why:'Los extremos son los números de la desigualdad. «≤» o «≥» llevan corchete; «&lt;» o «&gt;», paréntesis. Si no hay límite por un lado, es −∞ o +∞.',sol:`${sol}${lineSVG([{I}])}`}],
+    hints:['Busca entre qué números está x y si los extremos se incluyen.',`Los extremos son ${numTxt(I.lo)} y ${numTxt(I.hi)}.`,sol+lineSVG([{I}])],meta:{type:'iv',I}};
+}
+function genDibujo(){
+  const I=randIv(true);const sol=`${ivTxt(I)} = ${setTxt(I)}`;
+  return {cat:'intervalos',text:'Escribe el intervalo que está dibujado. Un punto relleno indica que el extremo está incluido; uno hueco, que no.',visual:lineSVG([{I}]),
+    steps:[{q:'Intervalo:',iv:I,imistakes:flips(I),why:'Lee los extremos en la recta. Punto relleno: corchete. Punto hueco: paréntesis. Flecha: −∞ o +∞.',sol}],
+    hints:['Mira dónde empieza y dónde acaba la parte marcada, y si los puntos están rellenos o huecos.',`Los extremos son ${numTxt(I.lo)} y ${numTxt(I.hi)}.`,sol],meta:{type:'iv',I}};
+}
+function genEntorno(){
+  const c=rnd(-8,8)+(Math.random()<0.3?0.5:0),r=rnd(1,6)+(Math.random()<0.2?0.5:0);
+  const I={lo:c-r,hi:c+r,lc:false,hc:false};const Ec=`E(${numTxt(c)}${hasDec(c)||hasDec(r)?'; ':', '}${numTxt(r)})`;
+  if(Math.random()<0.5){
+    const sol=`${Ec} = (${numTxt(c)} − ${numTxt(r)}, ${numTxt(c)} + ${numTxt(r)}) = ${ivTxt(I)}`;
+    return {cat:'entornos',text:`Escribe como intervalo el entorno ${Ec}.`,
+      steps:[{q:'Intervalo:',iv:I,imistakes:[{iv:{lo:c-r,hi:c+r,lc:true,hc:true},msg:'Un entorno es siempre un intervalo abierto: los extremos no se incluyen.'},{iv:{lo:c,hi:c+r,lc:false,hc:false},msg:'El centro está en medio: hay que restar y sumar el radio.'},{iv:{lo:Math.min(r-c,c+r),hi:Math.max(r-c,c+r),lc:false,hc:false},msg:'El extremo izquierdo es c − r, no r − c.'}],why:'E(c, r) = (c − r, c + r).',sol}],
+      hints:['El primer número es el centro y el segundo el radio.','Resta el radio al centro y súmaselo.',sol],meta:{type:'ent',c,r,I}};
+  }
+  const a=I.lo,b=I.hi;const sol=`Centro: (${numTxt(a)} + ${numTxt(b)}) / 2 = ${numTxt(c)}. Radio: (${numTxt(b)} − ${numTxt(a)}) / 2 = ${numTxt(r)}. Es ${Ec}.`;
+  return {cat:'entornos',text:`Escribe el intervalo ${ivTxt(I)} como entorno: calcula su centro y su radio.`,
+    steps:[NUM(toF(c),[{val:toF((b-a)/2),msg:'Eso es el radio. El centro es el punto medio: (a + b) / 2.'},{val:toF(a+b),msg:'Te falta dividir entre 2.'}],'El centro es el punto medio: (a + b) / 2.',`c = ${numTxt(c)}`,'Centro c ='),
+      NUM(toF(r),[{val:toF(b-a),msg:'Eso es la longitud del intervalo. El radio es la mitad.'},{val:toF(c),msg:'Ese es el centro.'}],'El radio es la mitad de la longitud: (b − a) / 2.',`r = ${numTxt(r)}`,'Radio r =')],
+    hints:['El centro está justo en medio de los dos extremos.',`Centro = (${numTxt(a)} + ${numTxt(b)}) / 2.`,sol],meta:{type:'ent2',c,r,I}};
+}
+function genOpInt(){
+  let A,B,op,R,tries=0;
+  do{tries++;A=randIv(true);B=randIv(true);op=Math.random()<0.5?'u':'i';
+    if(Math.random()<0.2){const p=rnd(-4,5);A={lo:p-rnd(2,5),hi:p,lc:pick([true,false]),hc:pick([true,false])};B={lo:p,hi:p+rnd(2,5),lc:pick([true,false]),hc:pick([true,false])};op=Math.random()<0.6?'i':'u';}
+    R=op==='u'?ivUnion(A,B):ivInter(A,B);
+  }while((!R||sameIv(R,A)&&sameIv(R,B))&&tries<200);
+  const other=op==='u'?ivInter(A,B):ivUnion(A,B);const sym=op==='u'?'∪':'∩';
+  const im=[];if(other)im.push({iv:other,msg:op==='u'?'Eso es la intersección (lo común). La unión es todo lo que está en A o en B.':'Eso es la unión. La intersección es solo lo que está a la vez en A y en B.'});
+  const sol=`${ivTxt(A)} ${sym} ${ivTxt(B)} = ${ivTxt(R)}`;
+  return {cat:'opint',text:`Calcula ${ivTxt(A)} ${sym} ${ivTxt(B)}.`,visual:lineSVG([{I:A,label:'A',cls:'iv1'},{I:B,label:'B',cls:'iv2'}]),
+    steps:[{q:`${ivTxt(A)} ${sym} ${ivTxt(B)} =`,iv:R,imistakes:im,why:op==='u'?'Junta todo lo que está marcado en A o en B. Si un extremo está incluido en alguno de los dos, en la unión también.':'Quédate con la parte común. Un extremo de la intersección solo se incluye si está incluido en los dos.',sol}],
+    hints:['Dibuja los dos intervalos en la misma recta, uno encima del otro.',op==='u'?'La unión va desde el extremo más a la izquierda hasta el más a la derecha (si no hay hueco entre ellos).':'La intersección va desde el mayor de los extremos izquierdos hasta el menor de los derechos.',sol],meta:{type:'op',A,B,op,R}};
+}
+
+/* ---------- Nivel 3: potencias y radicales ---------- */
+function genPotencias(){
+  const b=pick([2,3,5,7]);const t=rnd(0,3);let txt,e,ms=[],why,sol;
+  const m=rnd(-3,7),n=rnd(-3,6),p=rnd(-3,6);
+  if(t===0){e=m+n-p;txt=`<span class="fr"><span>${pw(b,m)} · ${pw(b,n)}</span><span>${pw(b,p)}</span></span>`;ms=[{val:F(m*n-p),msg:'En un producto de potencias de la misma base los exponentes se suman, no se multiplican.'},{val:F(m+n+p),msg:'Al dividir, el exponente del denominador se resta.'}];why='Producto: suma los exponentes. Cociente: resta.';sol=`${m} + ${sgn(n).replace('−','(−')+(n<0?')':'')} − ${n<0?'':''}${p<0?`(${sgn(p)})`:p} = ${e}`;}
+  else if(t===1){const q=rnd(2,4);e=m*q+n;txt=`(${pw(b,m)})<sup>${q}</sup> · ${pw(b,n)}`;ms=[{val:F(m+q+n),msg:'Una potencia de una potencia multiplica los exponentes: (a<sup>m</sup>)<sup>q</sup> = a<sup>m·q</sup>.'}];why='Primero (a<sup>m</sup>)<sup>q</sup> = a<sup>m·q</sup>; después suma el exponente del producto.';sol=`${m} · ${q} + ${pb(n)} = ${e}`;}
+  else if(t===2){const q=rnd(2,3);e=m-n*q;txt=`<span class="fr"><span>${pw(b,m)}</span><span>(${pw(b,n)})<sup>${q}</sup></span></span>`;ms=[{val:F(m+n*q),msg:'Lo que está en el denominador resta.'},{val:F(m-n-q),msg:'(a<sup>n</sup>)<sup>q</sup> multiplica los exponentes.'}];why='Calcula el exponente del denominador, (a<sup>n</sup>)<sup>q</sup> = a<sup>n·q</sup>, y réstalo.';sol=`${m} − ${pb(n)} · ${q} = ${e}`;}
+  else{const B2=b*b;const k=rnd(2,4);e=2*k+n;txt=`${pw(B2,k)} · ${pw(b,n)}`;ms=[{val:F(k+n),msg:`Primero escribe ${B2} como potencia de ${b}: ${B2} = ${b}<sup>2</sup>, así que ${B2}<sup>${k}</sup> = ${b}<sup>${2*k}</sup>.`}];why=`Escribe ${B2} como ${b}<sup>2</sup> y aplica las propiedades.`;sol=`${B2}<sup>${k}</sup> = ${b}<sup>${2*k}</sup>; ${2*k} + ${pb(n)} = ${e}`;}
+  const solF=`${txt} = ${pw(b,e)}. Exponente: ${sol}.`;
+  return {cat:'potencias',text:`Escribe como una sola potencia de base ${b}: <span class="m">${txt}</span>`,
+    steps:[NUM(F(e),ms,why,solF,`¿Cuál es el exponente? (${b}<sup>?</sup>)`)],
+    hints:['Usa las propiedades: producto suma exponentes, cociente los resta y potencia de potencia los multiplica.',why,solF],meta:{type:'pot',b,e,check:()=>true}};
+}
+function genFracExp(){
+  const t=rnd(0,2);
+  if(t===0){const b=pick([2,3,5,7]);let n=rnd(2,5),m=rnd(1,7);if(m%n===0)m++;const neg=Math.random()<0.3;const ex=F(neg?-m:m,n);
+    const txt=neg?`<span class="fr"><span>1</span><span>${rad(n,pw(b,m))}</span></span>`:rad(n,pw(b,m));
+    const sol=`${txt} = ${b}<sup>${neg?'−':''}${m}/${n}</sup>. El índice va al denominador del exponente.`;
+    return {cat:'radicales',text:`Escribe <span class="m">${txt}</span> como una potencia de base ${b}.`,
+      steps:[NUM(ex,[{val:F(neg?-n:n,m),msg:'Has puesto la fracción al revés: el exponente del radicando va arriba y el índice abajo, a<sup>m/n</sup> = ⁿ√a<sup>m</sup>.'},{val:F(m*n),msg:'No se multiplica: el exponente es una fracción, m/n.'}],'a<sup>m/n</sup> = ⁿ√(a<sup>m</sup>): el índice es el denominador.',sol,`¿Cuál es el exponente? (${b}<sup>?</sup>, escríbelo como fracción)`)],
+      hints:['Un radical es una potencia de exponente fraccionario.','El exponente del radicando va en el numerador y el índice en el denominador.'+(neg?' Si está dividiendo, el exponente es negativo.':''),sol],meta:{type:'fe',b,ex,check:()=>Math.abs(Math.pow(b,val(ex))-(neg?1/Math.pow(Math.pow(b,m),1/n):Math.pow(Math.pow(b,m),1/n)))<1e-6*Math.pow(b,Math.abs(val(ex)))}};}
+  if(t===1){const n=rnd(2,3),k=n===2?rnd(2,7):rnd(2,4);const a=Math.pow(k,n);let m=pick([1,2,3,-1,-2]);if(n===2&&k>5&&Math.abs(m)>2)m=2;
+    const v=m>0?F(Math.pow(k,m)):F(1,Math.pow(k,-m));
+    const sol=`${a} = ${k}<sup>${n}</sup>, así que ${a}<sup>${sgn(m)}/${n}</sup> = ${k}<sup>${sgn(m)}</sup> = ${fH(v)}`;
+    return {cat:'radicales',text:`Calcula <span class="m">${a}<sup>${m<0?'−':''}${Math.abs(m)}/${n}</sup></span>.`,
+      steps:[NUM(v,[{val:F(a*m,n),msg:'El exponente fraccionario no multiplica a la base: indica una raíz.'},{val:F(k),msg:`Eso es la raíz ${n===2?'cuadrada':'cúbica'}. Falta elevarla a ${sgn(m)}.`},{val:m>0?F(1,Math.pow(k,m)):F(Math.pow(k,-m)),msg:'Revisa el signo del exponente: exponente negativo significa «uno partido por».'}],`${a}<sup>m/${n}</sup> = (${rad(n,a)})<sup>m</sup>.`,sol,'Resultado:')],
+      hints:[`Escribe ${a} como potencia: ¿qué número elevado a ${n} da ${a}?`,`${a} = ${k}<sup>${n}</sup>. Ahora multiplica exponentes.`,sol],meta:{type:'fe2',check:()=>Math.abs(Math.pow(a,m/n)-val(v))<1e-9}};}
+  const m=rnd(2,4),n=rnd(2,4);const sol=`${rad(m,rad(n,'a'))} = ${rad(m*n,'a')}: se multiplican los índices.`;
+  return {cat:'radicales',text:`Escribe <span class="m">${rad(m,rad(n,'a'))}</span> como un solo radical.`,
+    steps:[NUM(F(m*n),[{val:F(m+n),msg:'Los índices no se suman: se multiplican, porque (a<sup>1/n</sup>)<sup>1/m</sup> = a<sup>1/(m·n)</sup>.'}],'Raíz de una raíz: se multiplican los índices.',sol,'¿Qué índice tiene el radical que resulta?')],
+    hints:['Pásalo a potencias de exponente fraccionario.',`${rad(n,'a')} = a<sup>1/${n}</sup>. Y su raíz ${m===2?'cuadrada':'de índice '+m} es elevar a 1/${m}.`,sol],meta:{type:'rr',check:()=>true}};
+}
+function genIndiceComun(){
+  let ns;do{ns=[pick([2,3,4,6]),pick([3,4,5,6,8,9,10,12])];if(Math.random()<0.4)ns.push(pick([2,3,4,5,6]));}while(new Set(ns).size<ns.length);
+  const L=ns.reduce(mcm);const bases=['3','2a','a','5','x','2'];const ms=ns.map(()=>rnd(1,5));
+  const rads=ns.map((n,i)=>rad(n,pw(bases[i],ms[i])));const i=rnd(0,ns.length-1);const ne=ms[i]*L/ns[i];
+  const prodAll=ns.reduce((x,y)=>x*y,1);
+  const sol=`mcm(${ns.join(', ')}) = ${L}. Como ${L} = ${ns[i]} · ${L/ns[i]}, el exponente ${ms[i]} se multiplica por ${L/ns[i]}: ${rads[i]} = ${rad(L,pw(bases[i],ne))}.`;
+  return {cat:'radicales',text:`Reduce a índice común: <span class="m">${rads.join('&nbsp;;&nbsp;&nbsp;')}</span>`,
+    steps:[NUM(F(L),[...(prodAll!==L?[{val:F(prodAll),msg:'El producto de los índices también sirve como índice común, pero el más sencillo es el mínimo común múltiplo.'}]:[]),{val:F(Math.max(...ns)),msg:'El índice común tiene que ser múltiplo de todos los índices: el mcm.'}],'El índice común es el mcm de los índices.',`mcm(${ns.join(', ')}) = ${L}`,'¿Cuál es el índice común?'),
+      NUM(F(ne),[{val:F(ms[i]),msg:'Si cambias el índice, el exponente del radicando también tiene que cambiar, multiplicándose por el mismo número.'},{val:F(ms[i]+L-ns[i]),msg:'No se suma: se multiplica el exponente por lo mismo que el índice.'}],`Multiplica el exponente por ${L} : ${ns[i]}.`,`${rads[i]} = ${rad(L,pw(bases[i],ne))}`,`Con índice ${L}, ¿qué exponente tiene ${bases[i]} en <span class="m">${rads[i]}</span>?`)],
+    hints:['Calcula el mcm de los índices.',`El índice común es ${L}. Para cada radical, mira por cuánto se ha multiplicado su índice.`,sol],meta:{type:'ic',check:()=>L%ns[i]===0&&ns.every(n=>L%n===0)}};
+}
+function genExtraer(){
+  if(Math.random()<0.6){
+    const n=Math.random()<0.7?2:3;const b=n===2?pick([2,3,5,6,7,10]):pick([2,3,4,5,6,9]);const a=n===2?rnd(2,7):rnd(2,4);const k=Math.pow(a,n)*b;
+    const ms=[];for(let c=2;c<a;c++)if(a%c===0)ms.push({val:F(c),msg:`Has sacado ${c}, pero todavía puedes sacar más factores: descompón del todo ${k}.`});
+    ms.push({val:F(Math.pow(a,n)),msg:`Al salir de la raíz el factor pierde el exponente: sale ${a}, no ${Math.pow(a,n)}.`});
+    const sol=`${k} = ${a}<sup>${n}</sup> · ${b}, así que ${rad(n,k)} = ${a}${rad(n,b)}`;
+    return {cat:'extraer',text:`Extrae todos los factores posibles: <span class="m">${rad(n,k)}</span> = <span class="m">□ · ${rad(n,'□')}</span>`,
+      steps:[NUM(F(a),ms,`Descompón ${k} en factores y saca los que estén elevados a ${n}.`,`Sale ${a}.`,'¿Qué número queda fuera de la raíz?'),NUM(F(b),[{val:F(a),msg:'Ese es el que sale. ¿Qué queda dentro?'},{val:F(k/a),msg:`Dentro no se divide entre ${a}: se divide entre ${a}<sup>${n}</sup>.`}],'Dentro queda lo que no se puede extraer.',`Dentro queda ${b}.`,'¿Qué número queda dentro?')],
+      hints:[`Descompón ${k} en factores primos.`,`${k} = ${a}<sup>${n}</sup> · ${b}.`,sol],meta:{type:'ex',check:()=>Math.abs(a*Math.pow(b,1/n)-Math.pow(k,1/n))<1e-9}};
+  }
+  const n=rnd(2,5);const q=rnd(1,4),r=rnd(1,n-1);const e=q*n+r;
+  const sol=`${e} = ${n} · ${q} + ${r}, así que ${rad(n,pw('x',e))} = ${pw('x',q)}${rad(n,pw('x',r))}`;
+  return {cat:'extraer',text:`Extrae factores: <span class="m">${rad(n,pw('x',e))}</span> = <span class="m">x<sup>□</sup> · ${rad(n,'x<sup>□</sup>')}</span>`,
+    steps:[NUM(F(q),[{val:F(r),msg:'Ese es el resto, que queda dentro. Fuera sale el cociente.'},{val:F(e,n),msg:'No es una fracción: divide el exponente entre el índice y fíjate en el cociente.'},{val:F(e-n),msg:'Cada vez que sale una x quita el índice entero al exponente; cuenta cuántas veces cabe.'}],`Divide ${e} entre ${n}: el cociente es el exponente de fuera.`,`Fuera: x<sup>${q}</sup>`,'Exponente de x fuera de la raíz:'),
+      NUM(F(r),[{val:F(q),msg:'Ese es el cociente, que sale fuera. Dentro queda el resto.'}],'Dentro queda el resto de la división.',`Dentro: x<sup>${r}</sup>`,'Exponente de x dentro de la raíz:')],
+    hints:['Divide el exponente del radicando entre el índice.',`${e} : ${n} da cociente ${q} y resto ${r}.`,sol],meta:{type:'ex2',check:()=>q*n+r===e&&r<n}};
+}
+function genIntroducir(){
+  if(Math.random()<0.5){const n=Math.random()<0.7?2:3;const a=rnd(2,n===2?6:3),b=pick([2,3,5,6,7]);const v=Math.pow(a,n)*b;
+    const sol=`${a}${rad(n,b)} = ${rad(n,`${a}<sup>${n}</sup> · ${b}`)} = ${rad(n,v)}`;
+    return {cat:'extraer',text:`Introduce el factor dentro de la raíz: <span class="m">${a}${rad(n,b)}</span> = <span class="m">${rad(n,'□')}</span>`,
+      steps:[NUM(F(v),[{val:F(a*b),msg:`Para entrar en la raíz, el ${a} tiene que ir elevado al índice: ${a}<sup>${n}</sup>.`},{val:F(Math.pow(a,n)),msg:`Falta multiplicar por el ${b} que ya estaba dentro.`}],`a${rad(n,'b')} = ${rad(n,'a<sup>'+n+'</sup>b')}`,sol,'¿Qué número queda dentro?')],
+      hints:['El factor entra elevado al índice de la raíz.',`${a} entra como ${a}<sup>${n}</sup> = ${Math.pow(a,n)}.`,sol],meta:{type:'in',check:()=>Math.abs(a*Math.pow(b,1/n)-Math.pow(v,1/n))<1e-9}};}
+  const n=rnd(2,5),p=rnd(1,4),q=rnd(1,n+2);const e=p*n+q;const sol=`${pw('x',p)}${rad(n,pw('x',q))} = ${rad(n,`x<sup>${p}·${n}</sup> · x<sup>${q}</sup>`)} = ${rad(n,pw('x',e))}`;
+  return {cat:'extraer',text:`Introduce el factor dentro de la raíz: <span class="m">${pw('x',p)}${rad(n,pw('x',q))}</span> = <span class="m">${rad(n,'x<sup>□</sup>')}</span>`,
+    steps:[NUM(F(e),[{val:F(p+q),msg:`El factor de fuera entra con su exponente multiplicado por el índice: x<sup>${p}·${n}</sup>.`}],'El exponente de fuera se multiplica por el índice y después se suma el de dentro.',sol,'Exponente de x dentro:')],
+    hints:['El factor entra elevado al índice.',`x<sup>${p}</sup> entra como x<sup>${p*n}</sup>.`,sol],meta:{type:'in2',check:()=>e===p*n+q}};
+}
+
+/* ---------- Nivel 4: operaciones y racionalización ---------- */
+function genSumaRad(){
+  const b=pick([2,3,5]);let terms,tot;
+  do{terms=[0,1,2].map(()=>({c:pick([1,2,3,4,5,6,7,-1,-2,-3,-4,-5]),s:pick([1,2,3,4,5])}));terms[1].s=terms[1].s===1?2:terms[1].s;tot=terms.reduce((x,t)=>x+t.c*t.s,0);}while(tot===0||terms.every(t=>t.s===1)||new Set(terms.map(t=>t.s)).size<3);
+  const termH=(t,first)=>{const sign=t.c<0?' − ':(first?'':' + ');const ac=Math.abs(t.c);return `${first&&t.c<0?'−':sign}${ac===1?'':ac}${rad(2,t.s*t.s*b)}`;};
+  const expr=terms.map((t,i)=>termH(t,i===0)).join('');
+  const steps=[];terms.forEach(t=>{if(t.s>1)steps.push(NUM(F(t.s),[{val:F(t.s*t.s),msg:`Al salir de la raíz se pierde el cuadrado: sale ${t.s}, no ${t.s*t.s}.`}],`${t.s*t.s*b} = ${t.s}<sup>2</sup> · ${b}.`,`${rad(2,t.s*t.s*b)} = ${t.s}${rad(2,b)}`,`${rad(2,t.s*t.s*b)} = □${rad(2,b)}. ¿Qué número sale?`));});
+  const naive=terms.reduce((x,t)=>x+t.c,0);
+  const sol=`${terms.map(t=>t.s>1?`${rad(2,t.s*t.s*b)} = ${t.s}${rad(2,b)}`:'').filter(Boolean).join('; ')}. Coeficientes: ${terms.map((t,i)=>i===0?`${sgn(t.c)} · ${t.s}`:` ${t.c<0?'−':'+'} ${Math.abs(t.c)} · ${t.s}`).join('')} = ${sgn(tot)}. Resultado: ${tot===1?'':tot===-1?'−':sgn(tot)}${rad(2,b)}.`;
+  steps.push(NUM(F(tot),[...(naive!==tot?[{val:F(naive),msg:'Has sumado los coeficientes sin extraer antes los factores. Hasta que no extraes, los radicales no son semejantes.'}]:[])],'Extrae factores en cada término y suma los coeficientes de los radicales semejantes.',`Total: ${sgn(tot)}${rad(2,b)}`,`Resultado: □${rad(2,b)}. ¿Cuál es el coeficiente?`));
+  return {cat:'opradic',text:`Calcula: <span class="m">${expr}</span>`,steps,
+    hints:[`Extrae factores en cada radical hasta que todos sean múltiplos de ${rad(2,b)}.`,`Descompón cada radicando como un cuadrado por ${b}.`,sol],
+    meta:{type:'sr',check:()=>Math.abs(terms.reduce((x,t)=>x+t.c*Math.sqrt(t.s*t.s*b),0)-tot*Math.sqrt(b))<1e-9}};
+}
+function genProdRad(){
+  let a,b,p,s,m;do{a=rnd(2,15);b=rnd(2,15);p=a*b;s=1;for(let k=2;k*k<=p;k++)if(p%(k*k)===0)s=k;m=p/(s*s);}while(s===1||m===1||a===b);
+  const sol=`${rad(2,a)} · ${rad(2,b)} = ${rad(2,p)} = ${s}${rad(2,m)}`;
+  return {cat:'opradic',text:`Calcula y simplifica: <span class="m">${rad(2,a)} · ${rad(2,b)}</span> = <span class="m">□${rad(2,'□')}</span>`,
+    steps:[NUM(F(p),[{val:F(a+b),msg:'Con el mismo índice, los radicandos se multiplican, no se suman.'}],'Con el mismo índice: √a · √b = √(a · b).',`${rad(2,a)} · ${rad(2,b)} = ${rad(2,p)}`,'Primero, ¿qué número queda dentro de una sola raíz?'),
+      NUM(F(s),[{val:F(s*s),msg:'Sale la raíz del cuadrado, no el cuadrado.'}],`Busca el mayor cuadrado que divide a ${p}.`,`${p} = ${s}<sup>2</sup> · ${m}`,'¿Qué número sale fuera?'),
+      NUM(F(m),[{val:F(p/s),msg:`Dentro se divide entre ${s}<sup>2</sup>, no entre ${s}.`}],'Dentro queda lo que no es un cuadrado.',`Queda ${s}${rad(2,m)}`,'¿Qué número queda dentro?')],
+    hints:['Junta los dos radicales en uno y después extrae factores.',`${rad(2,a)} · ${rad(2,b)} = ${rad(2,p)}.`,sol],meta:{type:'pr',check:()=>Math.abs(Math.sqrt(a)*Math.sqrt(b)-s*Math.sqrt(m))<1e-9}};
+}
+function genRac1(){
+  if(Math.random()<0.6){
+    const n=pick(NOSQ.slice(0,6)),c=rnd(1,5),k=rnd(1,12);const ans=F(k,c*n);
+    const den=c===1?rad(2,n):`${c}${rad(2,n)}`;
+    const sol=`<span class="fr"><span>${k}</span><span>${den}</span></span> = <span class="fr"><span>${k}${rad(2,n)}</span><span>${den} · ${rad(2,n)}</span></span> = <span class="fr"><span>${k}${rad(2,n)}</span><span>${c*n}</span></span>${ans.d!==c*n||ans.n!==k?` = ${fH(ans)}${rad(2,n)}`:''}`;
+    return {cat:'racional',text:`Racionaliza <span class="m"><span class="fr"><span>${k}</span><span>${den}</span></span></span>. El resultado es un número por ${rad(2,n)}.`,
+      steps:[NUM(ans,[{val:F(k,c),msg:`Te falta el denominador: al multiplicar ${rad(2,n)} · ${rad(2,n)} queda ${n} abajo.`},{val:F(k*n,c),msg:`El ${n} va en el denominador, no en el numerador.`},{val:F(k,c*c*n),msg:`Si multiplicas solo por ${rad(2,n)}, el ${c} de abajo no se eleva al cuadrado.`}],`Multiplica numerador y denominador por ${rad(2,n)}.`,sol,`Resultado: □ · ${rad(2,n)}. ¿Cuál es el número? (puede ser una fracción)`)],
+      hints:[`Multiplica arriba y abajo por ${rad(2,n)}.`,`Abajo queda ${c===1?'':c+' · '}${rad(2,n)} · ${rad(2,n)} = ${c*n}.`,sol],meta:{type:'r1',check:()=>Math.abs(k/(c*Math.sqrt(n))-val(ans)*Math.sqrt(n))<1e-9}};
+  }
+  const n=rnd(3,5),b=pick([2,3,5]),m=rnd(1,n-1),k=rnd(1,9);const e=n-m;const ans=F(k,b);
+  const sol=`Multiplica arriba y abajo por ${rad(n,pw(b,e))}: abajo queda ${rad(n,pw(b,n))} = ${b}. Resultado: <span class="fr"><span>${k===1?'':k}${rad(n,pw(b,e))}</span><span>${b}</span></span>.`;
+  return {cat:'racional',text:`Racionaliza <span class="m"><span class="fr"><span>${k}</span><span>${rad(n,pw(b,m))}</span></span></span>.`,
+    steps:[NUM(F(e),[{val:F(m),msg:`Si multiplicas por el mismo radical, abajo queda ${b}<sup>${2*m}</sup>, que no completa el índice ${n}${2*m===n?' (aquí coincide, pero piensa en por qué)':''}. Busca el exponente que sumado a ${m} da ${n}.`},{val:F(n),msg:`El exponente tiene que completar el ${m} hasta llegar a ${n}.`}],`Busca el exponente que sumado a ${m} da el índice ${n}.`,`Multiplicamos por ${rad(n,pw(b,e))}.`,`Multiplicas por ${rad(n,`${b}<sup>□</sup>`)}. ¿Qué exponente?`),
+      NUM(ans,[{val:F(k,Math.pow(b,n)),msg:`${rad(n,pw(b,n))} = ${b}, no ${Math.pow(b,n)}.`},{val:F(k),msg:'No olvides el denominador que queda.'}],`Abajo queda ${rad(n,pw(b,n))} = ${b}.`,sol,`Resultado: □ · ${rad(n,pw(b,e))}. ¿Cuál es el número?`)],
+    hints:['Caso 1: multiplica por un radical del mismo índice que complete el exponente hasta el índice.',`Necesitas ${b}<sup>${m}</sup> · ${b}<sup>?</sup> = ${b}<sup>${n}</sup>.`,sol],meta:{type:'r1b',check:()=>Math.abs(k/Math.pow(Math.pow(b,m),1/n)-val(ans)*Math.pow(Math.pow(b,e),1/n))<1e-9}};
+}
+function genRac2(){
+  let a,s,n,d,k,plus;do{a=rnd(1,6);s=rnd(1,3);n=pick([2,3,5,6,7]);d=a*a-s*s*n;k=rnd(1,8);plus=Math.random()<0.6;}while(d===0||Math.abs(d)>40);
+  const sg=plus?'+':'−';const conj=plus?'−':'+';const sR=s===1?rad(2,n):`${s}${rad(2,n)}`;
+  const den=`${a} ${sg} ${sR}`;const c0=F(k*a,d),c1=F(plus?-k*s:k*s,d);
+  const opts=[`${a} ${conj} ${sR}`,`${a} ${sg} ${sR}`,`${rad(2,n)}`,`${sR} ${conj} ${a}`];const ansI=0;
+  const sol=`Multiplica por el conjugado, ${a} ${conj} ${sR}. Denominador: ${a}<sup>2</sup> − (${sR})<sup>2</sup> = ${a*a} − ${s*s*n} = ${sgn(d)}. Numerador: ${k===1?'':k}(${a} ${conj} ${sR}). Resultado: ${fH(c0)} ${val(c1)<0?'−':'+'} ${fH(F(Math.abs(c1.n),c1.d))}${rad(2,n)}.`;
+  return {cat:'racional',text:`Racionaliza <span class="m"><span class="fr"><span>${k}</span><span>${den}</span></span></span>. El resultado será de la forma p + q${rad(2,n)}.`,
+    steps:[
+      {q:'¿Por qué expresión multiplicas numerador y denominador?',choice:{opts,ans:ansI,msgs:['',`Multiplicar por la misma expresión no quita la raíz: (${den})<sup>2</sup> sigue teniendo ${rad(2,n)}.`,`Multiplicar solo por ${rad(2,n)} sirve cuando la raíz está sola. Con un binomio hay que usar el conjugado.`,`${sR} ${conj} ${a} es el conjugado cambiado de signo; funciona, pero lo habitual es cambiar solo el signo del medio: ${a} ${conj} ${sR}.`]},why:'Con un binomio en el denominador se usa el conjugado: cambia el signo del medio.',sol:`El conjugado de ${den} es ${a} ${conj} ${sR}.`},
+      NUM(F(d),[{val:F(a*a+s*s*n),msg:'Suma por diferencia da diferencia de cuadrados: a<sup>2</sup> − b<sup>2</sup>, con resta.'},{val:F(a*a-s*n),msg:`(${sR})<sup>2</sup> = ${s*s} · ${n} = ${s*s*n}: el ${s} también se eleva al cuadrado.`},{val:F(a*a-n*n),msg:`(${rad(2,n)})<sup>2</sup> = ${n}, no ${n*n}.`}],'(a + b)(a − b) = a<sup>2</sup> − b<sup>2</sup>.',`${a}<sup>2</sup> − (${sR})<sup>2</sup> = ${sgn(d)}`,'¿Cuánto vale el nuevo denominador?'),
+      NUM(c0,[{val:F(k*a),msg:'Falta dividir entre el denominador.'}],`El numerador es ${k}(${a} ${conj} ${sR}). La parte sin raíz es ${k} · ${a} dividido entre el denominador.`,`p = ${fH(c0)}`,'Parte sin raíz, p ='),
+      NUM(c1,[{val:F(-c1.n,c1.d),msg:'Cuidado con el signo: sale del conjugado y del signo del denominador.'},{val:F(plus?-k*s:k*s),msg:'Falta dividir entre el denominador.'}],`El término con raíz es ${k} · (${conj}${s}) dividido entre el denominador.`,`q = ${fH(c1)}`,`Coeficiente de ${rad(2,n)}, q =`)],
+    hints:['Caso 2: multiplica arriba y abajo por el conjugado del denominador.',`El conjugado es ${a} ${conj} ${sR}, y abajo queda ${a}<sup>2</sup> − (${sR})<sup>2</sup>.`,sol],
+    meta:{type:'r2',check:()=>Math.abs(k/(a+(plus?1:-1)*s*Math.sqrt(n))-(val(c0)+val(c1)*Math.sqrt(n)))<1e-9}};
+}
+
+/* ---------- Nivel 5: logaritmos ---------- */
+function logName(b){return b===10?'log':b==='e'?'ln':`log<sub>${b}</sub>`;}
+function genLogCalc(){
+  const base=pick([2,3,5,10,'e','1/2','1/3']);const t=rnd(0,3);let q,arg,dec;
+  const bn=base==='e'?'e':base==='1/2'?2:base==='1/3'?3:base;const inv=base==='1/2'||base==='1/3';
+  if(t===0){q=F(base===10?rnd(0,5):base==='e'?rnd(1,4):rnd(0,bn===2?6:bn===3?4:3));}
+  else if(t===1){q=F(-rnd(1,base===10?4:3));}
+  else{const n=rnd(2,5);let m=rnd(1,n+2);if(m%n===0)m++;q=F(m,n);if(Math.random()<0.3)q=F(-m,n);}
+  // argumento: base^q (para bases 1/2, 1/3, bn^(-q))
+  const eff=inv?F(-q.n,q.d):q;const B=bn;
+  const powH=(e)=>{if(B==='e')return e.d===1?pw('e',e.n):(e.n<0?`<span class="fr"><span>1</span><span>${rad(e.d,pw('e',-e.n))}</span></span>`:rad(e.d,pw('e',e.n)));
+    if(e.d===1){if(e.n>=0)return String(Math.pow(B,e.n));return B===10?decES(Math.pow(10,e.n),6):`<span class="fr"><span>1</span><span>${Math.pow(B,-e.n)}</span></span>`;}
+    const inner=Math.abs(e.n)<=3||Math.pow(B,Math.abs(e.n))<=1000?String(Math.pow(B,Math.abs(e.n))):pw(B,Math.abs(e.n));
+    return e.n>0?rad(e.d,inner):`<span class="fr"><span>1</span><span>${rad(e.d,inner)}</span></span>`;};
+  arg=powH(eff);
+  const bTxt=base==='1/2'||base==='1/3'?`<sub>${base}</sub>`:'';
+  const name=inv?`log${bTxt}`:logName(base);
+  const baseShown=inv?base:B===10?'10':B;
+  const sol=`${arg} = ${inv?`(${base})`:baseShown}<sup>${q.d===1?sgn(q.n):`${q.n<0?'−':''}${Math.abs(q.n)}/${q.d}`}</sup>, así que ${name} ${arg} = ${fH(q).replace(/^-/,'−')}.`;
+  const ms=[];if(q.n!==0){ms.push({val:F(q.d,q.n),msg:'Has invertido la fracción: el índice de la raíz va en el denominador del exponente.'});}
+  if(inv)ms.push({val:F(-q.n,q.d),msg:`La base es ${base}, no ${bn}: (${base})<sup>x</sup> = ${bn}<sup>−x</sup>. Revisa el signo.`});
+  return {cat:'logdef',text:`Calcula razonadamente <span class="m">${name} ${arg}</span>.`,
+    steps:[NUM(q,ms,`Escribe el número como potencia de la base. El logaritmo es el exponente.`,sol,'Resultado:')],
+    hints:[`¿A qué exponente hay que elevar ${inv?base:baseShown} para obtener ${arg}?`,`Escribe ${arg} como potencia de ${inv?base:baseShown}. Recuerda que ${rad('n','a<sup>m</sup>')} = a<sup>m/n</sup> y que 1/a<sup>n</sup> = a<sup>−n</sup>.`,sol],
+    meta:{type:'lc',check:()=>{if(B==='e')return true;const x=Math.pow(B,val(eff));const lb=inv?Math.log(1/bn):Math.log(B);return Math.abs(Math.log(x)/lb-val(q))<1e-9;}}};
+}
+function genLogX(){
+  if(Math.random()<0.5){const a=pick([2,3,5,10]);const k=pick([-2,-1,2,3,4].filter(x=>Math.pow(a,x)<=1000));const x=k>0?F(Math.pow(a,k)):F(1,Math.pow(a,-k));
+    const sol=`${logName(a)} x = ${sgn(k)} ⇔ ${a===10?'10':a}<sup>${sgn(k)}</sup> = x, x = ${fH(x)}`;
+    return {cat:'logdef',text:`Usando la definición, calcula x: <span class="m">${logName(a)} x = ${sgn(k)}</span>`,
+      steps:[NUM(x,[{val:F(a*k),msg:`No se multiplica: la definición dice que ${a}<sup>${sgn(k)}</sup> = x.`},{val:F(Math.pow(Math.abs(k),a)*(k<0&&a%2?-1:1)),msg:'La base es la que se eleva al exponente, no al revés.'},...(k<0?[{val:F(-Math.pow(a,-k)),msg:'Un exponente negativo no da un número negativo: significa «uno partido por».'}]:[])],`log<sub>a</sub> x = k ⇔ a<sup>k</sup> = x.`,sol,'x =')],
+      hints:['Pasa de logaritmo a potencia con la definición.',`${a}<sup>${sgn(k)}</sup> = x.`,sol],meta:{type:'lx',check:()=>Math.abs(Math.log(val(x))/Math.log(a)-k)<1e-9}};}
+  const c=rnd(2,5);const k=pick([2,3,4,-1,-2].filter(e=>Math.pow(c,Math.abs(e))<=625));const bv=k>0?F(Math.pow(c,k)):F(1,Math.pow(c,-k));
+  const useNeg=Math.random()<0.5&&k>0;const kk=useNeg?-k:k;const bb=useNeg?F(1,Math.pow(c,k)):bv;const x=F(c);
+  // log_x bb = kk  ⇒ x^kk = bb ⇒ x = c
+  const sol=`log<sub>x</sub> ${fH(bb)} = ${sgn(kk)} ⇔ x<sup>${sgn(kk)}</sup> = ${fH(bb)}, y como ${c}<sup>${sgn(kk)}</sup> = ${fH(bb)}, x = ${c}`;
+  return {cat:'logdef',text:`Usando la definición, calcula x: <span class="m">log<sub>x</sub> ${fH(bb)} = ${sgn(kk)}</span>`,
+    steps:[NUM(x,[{val:F(1,c),msg:`Comprueba: (1/${c})<sup>${sgn(kk)}</sup> no da ${fH(bb)}. Revisa el signo del exponente.`},{val:F(bb.n*kk,bb.d),msg:'No se multiplica: x elevado al logaritmo tiene que dar el número.'}],'log<sub>x</sub> b = k ⇔ x<sup>k</sup> = b.',sol,'x =')],
+    hints:['Pasa a potencia: x elevado al resultado es igual al número.',`x<sup>${sgn(kk)}</sup> = ${fH(bb)}. ¿Qué número elevado a ${sgn(kk)} da eso?`,sol],meta:{type:'lx2',check:()=>Math.abs(Math.pow(c,kk)-val(bb))<1e-12}};
+}
+const L2=F(301,1000),L3=F(477,1000);
+const LOGNUMS=[
+  {h:'8',a2:3,a3:0,a10:0,d:'8 = 2<sup>3</sup>'},{h:'20',a2:1,a3:0,a10:1,d:'20 = 2 · 10'},{h:'5',a2:-1,a3:0,a10:1,d:'5 = 10 / 2'},
+  {h:'6',a2:1,a3:1,a10:0,d:'6 = 2 · 3'},{h:'12',a2:2,a3:1,a10:0,d:'12 = 2<sup>2</sup> · 3'},{h:'18',a2:1,a3:2,a10:0,d:'18 = 2 · 3<sup>2</sup>'},
+  {h:'1,5',a2:-1,a3:1,a10:0,d:'1,5 = 3 / 2'},{h:'0,2',a2:1,a3:0,a10:-1,d:'0,2 = 2 / 10'},{h:'0,00032',a2:5,a3:0,a10:-5,d:'0,00032 = 2<sup>5</sup> / 10<sup>5</sup>'},
+  {h:rad(3,4),a2:F(2,3),a3:0,a10:0,d:`${rad(3,4)} = 2<sup>2/3</sup>`},{h:rad(2,3),a2:0,a3:F(1,2),a10:0,d:'√3 = 3<sup>1/2</sup>'},{h:'45',a2:-1,a3:2,a10:1,d:'45 = 3<sup>2</sup> · 10 / 2'},
+  {h:'0,6',a2:1,a3:1,a10:-1,d:'0,6 = 2 · 3 / 10'},{h:'2,5',a2:-2,a3:0,a10:1,d:'2,5 = 10 / 2<sup>2</sup>'},{h:'40',a2:2,a3:0,a10:1,d:'40 = 2<sup>2</sup> · 10'},{h:'0,09',a2:0,a3:2,a10:-2,d:'0,09 = 3<sup>2</sup> / 10<sup>2</sup>'}
+];
+const FF=x=>typeof x==='object'?x:F(x);
+function genLogApprox(){
+  const it=pick(LOGNUMS);const a2=FF(it.a2),a3=FF(it.a3),a10=FF(it.a10);
+  const v=add(add(mul(a2,L2),mul(a3,L3)),a10);const d=x=>decES(val(x),4);
+  const parts=[];if(a2.n)parts.push(`${fH(a2)} · log 2`);if(a3.n)parts.push(`${fH(a3)} · log 3`);if(a10.n)parts.push(`${fH(a10)} · log 10`);
+  const sol=`${it.d}. log ${it.h} = ${parts.join(' + ').replace(/\+ -/g,'− ')} = ${d(v)}`;
+  const steps=[];
+  if(a2.n)steps.push(NUM(a2,[{val:F(-a2.n,a2.d),msg:'Si el 2 está dividiendo, su exponente cuenta en negativo.'}],`Escribe ${it.h} con potencias de 2${a3.n?', 3':''} y 10.`,`Exponente de 2: ${fH(a2)}`,`Si escribes ${it.h} como producto de potencias de 2${a3.n?', 3':''} y 10, ¿qué exponente tiene el 2?`));
+  if(a3.n)steps.push(NUM(a3,[],`Busca cuántas veces aparece el 3.`,`Exponente de 3: ${fH(a3)}`,'¿Y el 3?'));
+  const alt=add(add(mul(a2,F(3,10)),mul(a3,F(48,100))),a10);
+  steps.push(NUM(v,[...(Math.abs(val(alt)-val(v))>0.006?[{val:alt,msg:'Usa los valores que da el enunciado: log 2 = 0,301 y log 3 = 0,477.'}]:[]),{val:add(mul(a2,L2),mul(a3,L3)),msg:'Te falta sumar el exponente de 10: log 10 = 1.'}],'Aplica log(a · b) = log a + log b, log(a/b) = log a − log b y log a<sup>n</sup> = n log a.',sol,`log ${it.h} =`));
+  return {cat:'logprop',text:`Sabiendo que log 2 = 0,301 y log 3 = 0,477, calcula razonadamente <span class="m">log ${it.h}</span>.`,steps,
+    hints:['Escribe el número usando solo 2, 3 y 10 (multiplicando, dividiendo o con potencias). Recuerda que log 10 = 1.',`${it.d}.`,sol],
+    meta:{type:'la',check:()=>{const x=Math.pow(2,val(a2))*Math.pow(3,val(a3))*Math.pow(10,val(a10));const tgt={'8':8,'20':20,'5':5,'6':6,'12':12,'18':18,'1,5':1.5,'0,2':0.2,'0,00032':0.00032,'45':45,'0,6':0.6,'2,5':2.5,'40':40,'0,09':0.09}[it.h];return tgt===undefined?true:Math.abs(x-tgt)<1e-9;}}};
+}
+function genLogExpand(){
+  const p=rnd(1,4),q=rnd(1,4),n=rnd(2,4);let m=rnd(1,5);if(m%n===0)m++;const rootTop=Math.random()<0.4;
+  let num,den,ca,cb,cc;
+  if(!rootTop){num=`${pw('a',p)}${pw('b',q)}`;den=rad(n,pw('c',m));ca=F(p);cb=F(q);cc=F(-m,n);}
+  else{num=`${rad(n,pw('a',m))} · ${pw('b',q)}`;den=pw('c',p);ca=F(m,n);cb=F(q);cc=F(-p);}
+  const co=(f,first)=>{const neg=val(f)<0;const a=F(Math.abs(f.n),f.d);const body=(a.n===1&&a.d===1)?'':fH(a)+' ';return (first?(neg?'−':''):(neg?'− ':'+ '))+body;};
+  const sol=`log A = log(${num}) − log ${den} = ${co(ca,true)}log a ${co(cb)}log b ${co(cc)}log c`;
+  const mk=(c,name,extra)=>NUM(c,[{val:F(-c.n,c.d),msg:'Revisa el signo: lo que está en el denominador resta.'},...(c.d>1?[{val:F(c.d,c.n),msg:'El exponente del radical es m/n: el índice va abajo.'}]:[]),...(extra||[])],'log(b · c) = log b + log c, log(b/c) = log b − log c y log ⁿ√b<sup>m</sup> = (m/n) log b.',`Coeficiente de log ${name}: ${fH(c)}`,`Coeficiente de log ${name}:`);
+  return {cat:'logprop',text:`Aplica las propiedades de los logaritmos para que solo aparezcan sumas y restas: <span class="m">A = <span class="fr"><span>${num}</span><span>${den}</span></span></span>. Escribe log A = □ log a + □ log b + □ log c.`,
+    steps:[mk(ca,'a'),mk(cb,'b'),mk(cc,'c')],
+    hints:['Toma logaritmos y separa: el numerador suma, el denominador resta.','Los exponentes bajan multiplicando, y una raíz es un exponente fraccionario.',sol],
+    meta:{type:'le',check:()=>{const A=2.3,B=1.7,C=3.1;const val1=rootTop?Math.pow(A,m/n)*Math.pow(B,q)/Math.pow(C,p):Math.pow(A,p)*Math.pow(B,q)/Math.pow(C,m/n);return Math.abs(Math.log10(val1)-(val(ca)*Math.log10(A)+val(cb)*Math.log10(B)+val(cc)*Math.log10(C)))<1e-9;}}};
+}
+
+const POOLS={
+  1:[['conj',genConjunto],['dec',genDecimal]],
+  2:[['des',genDesig],['dib',genDibujo],['ent',genEntorno],['op',genOpInt],['op2',genOpInt]],
+  3:[['pot',genPotencias],['fe',genFracExp],['ic',genIndiceComun],['ex',genExtraer],['in',genIntroducir]],
+  4:[['sr',genSumaRad],['pr',genProdRad],['r1',genRac1],['r2',genRac2],['r1b',genRac1]],
+  5:[['lc',genLogCalc],['lx',genLogX],['la',genLogApprox],['le',genLogExpand],['lc2',genLogCalc]]
+};
+const SESSION_PLAN=[1,2,2,3,3,4,4,5,5,5];
+
+// END-LOGIC
+</script>
+
+<script>
+/* ================= INTERFAZ ================= */
+const INDEX_URL='./'; // enlace al índice "Apuntes de Jaime"
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const STORE='jaime-numeros-reales-v1';
+function load(){try{const s=localStorage.getItem(STORE);return s?JSON.parse(s):{sessions:[],cats:{}};}catch(e){return {sessions:[],cats:{}};}}
+function save(d){try{localStorage.setItem(STORE,JSON.stringify(d));}catch(e){}}
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+if(INDEX_URL){$('#indexLink').href=INDEX_URL;$('#crumb').hidden=false;}
+
+/* Pestañas */
+function showTab(id){
+  for(const t of $$('.tab')){const on=t.getAttribute('aria-controls')===id;t.setAttribute('aria-selected',on);}
+  for(const p of $$('main>.panel'))p.hidden=p.id!==id;
+  try{sessionStorage.setItem('jaime-nr-tab',id);}catch(e){}
+}
+for(const t of $$('.tab'))t.addEventListener('click',()=>showTab(t.getAttribute('aria-controls')));
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){showTab('aprende');const el=document.getElementById(g.dataset.go);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  const tb=e.target.closest('[data-tab]');if(tb){showTab(tb.dataset.tab);window.scrollTo({top:0});}
+});
+try{const t=sessionStorage.getItem('jaime-nr-tab');if(t&&document.getElementById(t))showTab(t);}catch(e){}
+
+/* Ejemplos resueltos paso a paso */
+for(const w of $$('[data-worked]')){
+  const items=Array.from(w.querySelectorAll('ol>li'));items.forEach((li,i)=>{if(i>0)li.hidden=true;});
+  const nx=w.querySelector('[data-next]'),al=w.querySelector('[data-all]');
+  const upd=()=>{const left=items.filter(li=>li.hidden).length;nx.disabled=left===0;al.disabled=left===0;nx.textContent=left===0?'Ejemplo completo':'Siguiente paso';};
+  nx.addEventListener('click',()=>{const h=items.find(li=>li.hidden);if(h)h.hidden=false;upd();});
+  al.addEventListener('click',()=>{items.forEach(li=>li.hidden=false);upd();});upd();
+}
+for(const el of $$('[data-line]')){try{el.innerHTML=lineSVG(JSON.parse(el.dataset.line).map(it=>({...it,I:{...it.I,lo:it.I.lo===null?-INF:it.I.lo,hi:it.I.hi===null?INF:it.I.hi}})));}catch(e){}}
+
+/* ¿En qué caja va? */
+const NEST=[
+  ['15/3',0,'15/3 = 5, que es un número natural.'],['√9',0,'√9 = 3, porque 3² = 9. Es natural.'],['0',0,'El 0 está en ℕ, como en tus apuntes.'],
+  ['−7',1,'Es entero, pero negativo: no está en ℕ.'],['−√4',1,'−√4 = −2, un entero negativo.'],
+  ['3/4',2,'Es una fracción que no da un entero: 0,75.'],['−0,5',2,'Es un decimal exacto: −0,5 = −1/2.'],['2,<span class="ov">3</span>',2,'Es periódico puro, así que es racional: 7/3.'],
+  ['√2',3,'2 no es un cuadrado perfecto: √2 = 1,41421356… sin fin y sin periodo.'],['π',3,'π = 3,14159265… no se acaba ni se repite.'],['1,0100100010…',3,'Los decimales no se acaban y no hay un grupo que se repita.']];
+const NEST_BOX=['.nb-n','.nb-z','.nb-q','.nb-i'],NEST_NAME=['ℕ (naturales)','ℤ (enteros)','ℚ (racionales)','𝕀 (irracionales)'];
+const NEST_ALSO=['También es entero, racional y real.','También es racional y real.','También es real.','También es real, pero no es racional.'];
+$('#nestPick').innerHTML=NEST.map((n,i)=>`<button class="chip num" type="button" data-nest="${i}" aria-pressed="false">${n[0]}</button>`).join('');
+$('#nestPick').addEventListener('click',e=>{const b=e.target.closest('[data-nest]');if(!b)return;const n=NEST[+b.dataset.nest];
+  for(const x of $$('[data-nest]'))x.setAttribute('aria-pressed',x===b);
+  for(const x of $$('.nest .nb'))x.classList.remove('on');$('.nest '+NEST_BOX[n[1]]).classList.add('on');
+  $('#nestOut').className='fb ok';$('#nestOut').innerHTML=`<span><span class="tag">${n[0]} va en ${NEST_NAME[n[1]]}.</span> ${n[2]}</span><span>${NEST_ALSO[n[1]]}</span>`;});
+
+/* ================= LABORATORIO DE INTERVALOS ================= */
+const LAB={A:{lo:-3,hi:2,lc:true,hc:false,ninf:false,pinf:false},B:{lo:0,hi:5,lc:false,hc:true,ninf:false,pinf:false}};
+function labIv(k){const c=LAB[k];return {lo:c.ninf?-INF:c.lo,hi:c.pinf?INF:c.hi,lc:c.ninf?false:c.lc,hc:c.pinf?false:c.hc};}
+function labSet(k){
+  const c=LAB[k];const id=k.toLowerCase();
+  const end=(side)=>{const lo=side==='lo';const inf=lo?'ninf':'pinf';const inc=lo?'lc':'hc';
+    return `<div class="lab-end"><span class="lbl" id="lbl-${id}-${side}">Extremo ${lo?'izquierdo':'derecho'}: <span class="m" id="v-${id}-${side}"></span></span>
+    <input type="range" min="-8" max="8" step="0.5" value="${c[side]}" data-k="${k}" data-f="${side}" aria-labelledby="lbl-${id}-${side}">
+    <div class="lab-checks"><label class="check"><input type="checkbox" data-k="${k}" data-f="${inc}" ${c[inc]?'checked':''}> Incluido</label>
+    <label class="check"><input type="checkbox" data-k="${k}" data-f="${inf}" ${c[inf]?'checked':''}> ${lo?'Desde −∞':'Hasta +∞'}</label></div></div>`;};
+  return `<div class="lab-set ${id}"><h3>Intervalo ${k}</h3>${end('lo')}${end('hi')}</div>`;
+}
+function entTxt(I){if(!isFinite(I.lo)||!isFinite(I.hi)||I.lo>=I.hi)return '';const c=(I.lo+I.hi)/2,r=(I.hi-I.lo)/2;const sep=hasDec(c)||hasDec(r)?'; ':', ';
+  const e=!I.lc&&!I.hc?` Es el entorno E(${numTxt(c)}${sep}${numTxt(r)}).`:' Para que sea un entorno, los dos extremos tienen que ser abiertos.';
+  return `<br><span class="small">Centro ${numTxt(c)}, radio ${numTxt(r)}.${e}</span>`;}
+function renderLab(){
+  for(const k of ['A','B']){const c=LAB[k],id=k.toLowerCase();
+    if(c.lo>c.hi){c.hi=c.lo;}
+    $(`#v-${id}-lo`).textContent=c.ninf?'−∞':numTxt(c.lo);$(`#v-${id}-hi`).textContent=c.pinf?'+∞':numTxt(c.hi);
+    for(const inp of $$(`[data-k="${k}"]`)){const f=inp.dataset.f;if(inp.type==='range'){inp.value=c[f];inp.disabled=f==='lo'?c.ninf:c.pinf;}
+      else{inp.checked=!!c[f];if(f==='lc')inp.disabled=c.ninf;if(f==='hc')inp.disabled=c.pinf;}}}
+  const A=labIv('A'),B=labIv('B');const In=ivInter(A,B);const U=ivUnion(A,B);
+  const nA=ivN(A),nB=ivN(B);
+  const box=(t,I)=>{const n=ivN(I);return `<div class="ev"><b>${t} = <span class="m">${ivTxt(I)}</span></b>${n.lo!==undefined?`<span class="small">${setTxt(n)}</span>${entTxt(n)}`:n.pt!==undefined?'<span class="small">Solo contiene un número: se escribe con llaves.</span>':'<span class="small">No contiene ningún número.</span>'}</div>`;};
+  const items=[{I:A,label:'A',cls:'iv1'},{I:B,label:'B',cls:'iv2'}];
+  if(U)items.push({I:U,label:'A ∪ B',cls:'iv3',row:2});else{items.push({I:A,label:'A ∪ B',cls:'iv3',row:2},{I:B,cls:'iv3',row:2});}
+  items.push({I:In,label:'A ∩ B',cls:'iv3',row:3});
+  $('#labLine').innerHTML=lineSVG(items);
+  $('#labOut').innerHTML=box('A',A)+box('B',B)+
+    (U?box('A ∪ B',U):`<div class="ev"><b>A ∪ B = <span class="m">${ivTxt(A)} ∪ ${ivTxt(B)}</span></b><span class="small">No hay un solo intervalo: queda un hueco entre A y B, así que la unión se deja indicada.</span></div>`)+
+    box('A ∩ B',In);
+}
+$('#ivLab').innerHTML=`<div class="lab-grid">${labSet('A')}${labSet('B')}</div><div id="labLine"></div><div class="lab-out" id="labOut" aria-live="polite"></div>`;
+$('#ivLab').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;const c=LAB[t.dataset.k],f=t.dataset.f;
+  if(t.type==='range'){c[f]=parseFloat(t.value);if(f==='lo'&&c.lo>c.hi)c.hi=c.lo;if(f==='hi'&&c.hi<c.lo)c.lo=c.hi;}else c[f]=t.checked;renderLab();});
+renderLab();
+
+/* ================= PRÁCTICA ================= */
+let S=null;
+function makeProblem(level){
+  const pool=POOLS[level];let opts=pool.filter(g=>g[0]!==(S&&S.lastGen));if(!opts.length)opts=pool;
+  const g=pick(opts);S.lastGen=g[0];const P=g[1]();P.level=level;return P;
+}
+function startSession(mode){
+  const plan=mode==='completa'?SESSION_PLAN.slice():new Array(6).fill(+mode);
+  S={mode,plan,i:0,results:[],lastGen:null};
+  $('#pHome').hidden=true;$('#pSum').hidden=true;$('#pRun').hidden=false;newProblem();
+}
+function newProblem(){
+  const P=makeProblem(S.plan[S.i]);
+  S.cur={P,k:0,st:P.steps.map(()=>({status:'pending',fb:'',fbc:'',tries:0,draft:''})),hints:0,wrong:0,revealed:false,done:false};
+  renderRun();window.scrollTo({top:$('#pRun').offsetTop-12});
+}
+const KEYS_IV=[['(','Abrir paréntesis'],['[','Abrir corchete'],[')','Cerrar paréntesis'],[']','Cerrar corchete'],['∞','Infinito'],['−','Signo menos'],[';','Punto y coma']];
+const KEYS_NUM=[['/','Barra de fracción'],[',','Coma decimal'],['−','Signo menos']];
+function renderRun(){
+  const c=S.cur,P=c.P;
+  let h=`<div class="prob-head"><span>Ejercicio ${S.i+1} de ${S.plan.length}</span><span>Nivel ${P.level} · ${LEVELS[P.level]}</span></div>
+  <div class="bar" aria-hidden="true"><div style="width:${(S.i/S.plan.length*100).toFixed(0)}%"></div></div>
+  <p class="cat-name">${CATS[P.cat].name}</p><div class="prob-text">${P.text}</div>${P.visual?`<div class="visual">${P.visual}</div>`:''}<ol class="steps">`;
+  P.steps.forEach((s,idx)=>{const t=c.st[idx];
+    if(idx<c.k||t.status!=='pending'){h+=`<li class="done"><div class="q">${s.q}</div><div class="fb ${t.fbc}">${t.fb}</div></li>`;}
+    else if(idx===c.k&&!c.done&&s.choice){h+=`<li><div class="q">${s.q}</div><div class="choices" role="group" aria-label="Opciones">${s.choice.opts.map((o,i)=>`<button class="choice${t.bad&&t.bad.includes(i)?' picked-bad':''}" type="button" data-choice="${i}">${o}</button>`).join('')}</div><div class="fb ${t.fbc}" aria-live="polite">${t.fb}</div></li>`;}
+    else if(idx===c.k&&!c.done){const keys=s.iv?KEYS_IV:KEYS_NUM;h+=`<li><div class="q">${s.q}</div><div class="ans-row">
+      <input id="ans" class="ans${s.iv?' wide':''}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Tu respuesta" placeholder="${s.iv?'Ej.: (−2, 5]':'Ej.: −3, 3/4 o 0,75'}" value="${esc(t.draft)}">
+      ${keys.map(k=>`<button class="key" type="button" data-key="${k[0]}" aria-label="${k[1]}">${k[0]}</button>`).join('')}
+      <button class="btn primary" id="checkBtn" type="button">Comprobar</button></div>
+      <div class="fb ${t.fbc}" aria-live="polite">${t.fb}</div></li>`;}
+    else h+=`<li class="locked"><div class="q">${s.q}</div></li>`;
+  });
+  h+='</ol>';
+  if(!c.done){const lbl=c.hints===0?'Pedir una pista':c.hints===1?'Otra pista: el primer paso':'Ver la solución completa';
+    h+=`<div class="row"><button class="btn hint" id="hintBtn" type="button">${lbl}</button><span class="small">${c.hints}/3 pistas usadas</span></div>`;}
+  if(c.hints){h+='<div class="hints">';for(let i=0;i<Math.min(c.hints,3);i++)h+=`<div class="hintbox"><span class="tag">${i===0?'Pista':i===1?'Primer paso':'Solución completa'}</span><div>${P.hints[i]}</div></div>`;h+='</div>';}
+  if(c.done){const r=resultOf(c);const last=S.i+1>=S.plan.length;
+    h+=`<div class="endbox"><p class="result r-${r}">${r==='primera'?'Resuelto a la primera.':r==='ayuda'?'Resuelto con ayuda.':'Este no ha salido. Revisa la solución con calma.'}</p>
+    ${c.hints<3?`<details><summary>Ver la solución completa</summary><div class="hintbox" style="margin-top:8px">${P.hints[2]}</div></details>`:''}
+    <div class="row"><button class="btn primary" id="nextBtn" type="button">${last?'Ver el resumen':'Siguiente ejercicio'}</button><button class="btn ghost" id="quitBtn" type="button">Salir</button></div></div>`;}
+  else h+=`<div class="row"><button class="btn ghost" id="quitBtn" type="button">Salir de la sesión</button></div>`;
+  $('#pRun').innerHTML=h;
+  const inp=$('#ans');
+  if(inp){inp.addEventListener('input',()=>{c.st[c.k].draft=inp.value;});inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doCheck();}});}
+  for(const k of $$('[data-key]'))k.addEventListener('click',()=>{const i=$('#ans');const p=i.selectionStart??i.value.length;const ins=k.dataset.key;i.value=i.value.slice(0,p)+ins+i.value.slice(i.selectionEnd??p);c.st[c.k].draft=i.value;i.focus();i.setSelectionRange(p+ins.length,p+ins.length);});
+  const cb=$('#checkBtn');if(cb)cb.addEventListener('click',doCheck);
+  for(const b of $$('[data-choice]'))b.addEventListener('click',()=>doChoice(+b.dataset.choice));
+  const hb=$('#hintBtn');if(hb)hb.addEventListener('click',doHint);
+  const rv=$('[data-reveal]');if(rv)rv.addEventListener('click',()=>revealStep());
+  const nb=$('#nextBtn');if(nb){nb.addEventListener('click',nextProblem);}
+  $('#quitBtn').addEventListener('click',()=>{if(S.results.length)showSummary();else goHome();});
+}
+function resultOf(c){if(c.revealed||c.hints>=3)return 'no';if(c.wrong>0||c.hints>0)return 'ayuda';return 'primera';}
+function givenTxt(r){return r.p?showRaw(r.p):esc(r.raw);}
+function doCheck(){
+  const c=S.cur,P=c.P,s=P.steps[c.k],t=c.st[c.k];const raw=$('#ans').value;t.draft=raw;
+  const r=checkStep(s,raw);
+  if(r.status==='empty'||r.status==='format'){t.fbc='info';t.fb=`<span>${r.msg}</span>`;renderRun();$('#ans').focus();return;}
+  if(r.status==='ok'){
+    t.status='ok';t.fbc='ok';t.fb=`<span><span class="tag">Correcto.</span> Tu respuesta: <span class="given">${givenTxt(r)}</span>${r.approx?` (bien redondeado; el valor exacto es ${ansTxt(s)})`:''}.</span><span>${s.sol}</span>`;
+    advance();return;
+  }
+  t.tries++;c.wrong++;
+  if(t.tries>=2){revealStep(`<span><span class="tag">No es correcto.</span> Tu respuesta: <span class="given">${givenTxt(r)}</span>. ${r.msg}</span>`);return;}
+  t.fbc='bad';t.fb=`<span><span class="tag">No es correcto.</span> Tu respuesta: <span class="given">${givenTxt(r)}</span>. ${r.msg}</span><span>Inténtalo otra vez o pide una pista.</span><div class="row"><button class="btn ghost" type="button" data-reveal>Ver la respuesta correcta</button></div>`;
+  renderRun();const i=$('#ans');if(i){i.focus();i.select();}
+}
+function ansTxt(s){return s.choice?s.choice.opts[s.choice.ans]:s.iv?ivTxt(s.iv):(s.ans.d===1?sgn(s.ans.n):showF(s.ans));}
+function doChoice(i){
+  const c=S.cur,s=c.P.steps[c.k],t=c.st[c.k];
+  if(i===s.choice.ans){t.status='ok';t.fbc='ok';t.fb=`<span><span class="tag">Correcto.</span> ${s.choice.opts[i]}.</span><span>${s.sol}</span>`;advance();return;}
+  t.tries++;c.wrong++;t.bad=(t.bad||[]).concat([i]);const msg=(s.choice.msgs&&s.choice.msgs[i])||s.why;
+  if(t.tries>=2){revealStep(`<span><span class="tag">No es correcto.</span> Has elegido: <span class="given">${s.choice.opts[i]}</span>. ${msg}</span>`);return;}
+  t.fbc='bad';t.fb=`<span><span class="tag">No es correcto.</span> Has elegido: <span class="given">${s.choice.opts[i]}</span>. ${msg}</span><span>Inténtalo otra vez o pide una pista.</span><div class="row"><button class="btn ghost" type="button" data-reveal>Ver la respuesta correcta</button></div>`;
+  renderRun();
+}
+function revealStep(prefix){
+  const c=S.cur,s=c.P.steps[c.k],t=c.st[c.k];c.revealed=true;t.status='revealed';t.fbc='bad';
+  t.fb=`${prefix||''}<span><strong>La respuesta correcta es ${ansTxt(s)}.</strong></span><span>${s.sol}</span>`;advance();
+}
+function advance(){const c=S.cur;c.k++;if(c.k>=c.P.steps.length)c.done=true;renderRun();if(c.done){const nb=$('#nextBtn');if(nb)nb.focus();}else{const i=$('#ans');if(i)i.focus({preventScroll:true});}}
+function doHint(){const c=S.cur;c.hints++;if(c.hints>=3){c.done=true;for(let i=c.k;i<c.P.steps.length;i++){const s=c.P.steps[i];c.st[i].status='revealed';c.st[i].fbc='info';c.st[i].fb=`<span>Respuesta: <strong>${ansTxt(s)}</strong>. ${s.sol}</span>`;}}renderRun();}
+function nextProblem(){S.results.push({cat:S.cur.P.cat,level:S.cur.P.level,r:resultOf(S.cur)});S.i++;if(S.i>=S.plan.length)showSummary();else newProblem();}
+function goHome(){S=null;$('#pRun').hidden=true;$('#pSum').hidden=true;$('#pHome').hidden=false;renderHistory();}
+const nm=m=>m==='completa'?'Sesión completa':(LEVELS[m]||`Nivel ${m}`);
+function showSummary(){
+  const res=S.results;const tot={primera:0,ayuda:0,no:0};const byCat={};
+  for(const x of res){tot[x.r]++;(byCat[x.cat]=byCat[x.cat]||{n:0,primera:0,ayuda:0,no:0});byCat[x.cat].n++;byCat[x.cat][x.r]++;}
+  const d=load();d.sessions.unshift({date:new Date().toISOString(),mode:S.mode,n:res.length,...tot});d.sessions=d.sessions.slice(0,20);
+  for(const k in byCat){const a=d.cats[k]||{n:0,primera:0,ayuda:0,no:0};for(const f of ['n','primera','ayuda','no'])a[f]+=byCat[k][f];d.cats[k]=a;}save(d);
+  const weak=Object.keys(byCat).filter(k=>byCat[k].no>0||byCat[k].ayuda>0);
+  let h=`<div class="section"><h2>Resumen de la sesión</h2><p>Has hecho ${res.length} ejercicio${res.length>1?'s':''}.</p></div>
+  <div class="stats"><div class="stat s-ok"><b>${tot.primera}</b>a la primera</div><div class="stat s-h"><b>${tot.ayuda}</b>con ayuda</div><div class="stat s-no"><b>${tot.no}</b>sin resolver</div></div>
+  <div class="card"><h3>Por apartados</h3><div class="tscroll"><table class="res"><tr><th>Apartado</th><th class="n">A la primera</th><th class="n">Con ayuda</th><th class="n">Sin resolver</th></tr>
+  ${Object.keys(byCat).map(k=>`<tr><td>${CATS[k].name}</td><td class="n">${byCat[k].primera}</td><td class="n">${byCat[k].ayuda}</td><td class="n">${byCat[k].no}</td></tr>`).join('')}</table></div></div>
+  <div class="card"><h3>${weak.length?'Qué te conviene repasar':'Todo a la primera'}</h3>${weak.length?`<p>Vuelve a leer estos apartados y su ejemplo resuelto antes de la próxima sesión:</p><div class="chips">${[...new Set(weak.map(k=>CATS[k].go))].map(go=>`<button class="chip" data-go="${go}">${GO_NAMES[go]}</button>`).join('')}</div>`:'<p>Buen trabajo. Prueba el nivel 5 (logaritmos) o una sesión completa nueva: los ejercicios cambian cada vez.</p>'}</div>
+  <div class="row"><button class="btn primary" id="againBtn" type="button">Otra sesión igual</button><button class="btn ghost" id="homeBtn" type="button">Elegir otra práctica</button></div>`;
+  const mode=S.mode;$('#pRun').hidden=true;$('#pSum').innerHTML=h;$('#pSum').hidden=false;window.scrollTo({top:$('#pSum').offsetTop-12});
+  $('#againBtn').addEventListener('click',()=>startSession(mode));$('#homeBtn').addEventListener('click',goHome);
+}
+function renderHistory(){
+  const d=load();const el=$('#history');
+  if(!d.sessions.length){el.innerHTML='<h3>Tu progreso</h3><p class="small">Aquí verás tus últimas sesiones y los apartados que más te cuestan. Se guarda solo en este dispositivo.</p>';return;}
+  const rows=d.sessions.slice(0,5).map(s=>{const dt=new Date(s.date);return `<tr><td>${dt.toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</td><td>${nm(s.mode)}</td><td class="n">${s.primera} / ${s.n}</td></tr>`;}).join('');
+  const cats=Object.keys(d.cats).filter(k=>CATS[k]).map(k=>({k,...d.cats[k],rate:d.cats[k].primera/d.cats[k].n})).sort((a,b)=>a.rate-b.rate);
+  const weak=cats.filter(c=>c.rate<0.7).slice(0,3);
+  el.innerHTML=`<h3>Tu progreso</h3><div class="tscroll"><table class="res"><tr><th>Día</th><th>Práctica</th><th class="n">A la primera</th></tr>${rows}</table></div>
+  ${weak.length?`<p>Lo que más te cuesta: ${weak.map(c=>`<strong>${CATS[c.k].name}</strong> (${c.primera} de ${c.n} a la primera)`).join(', ')}.</p>`:'<p>Vas bien en todos los apartados que has practicado.</p>'}
+  <p class="small">Se guarda solo en este dispositivo.</p>`;
+}
+for(const b of $$('[data-mode]'))b.addEventListener('click',()=>startSession(b.dataset.mode));
+renderHistory();
+
+</script>
+
+</html>

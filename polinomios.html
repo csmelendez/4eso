@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repaso de polinomios</title>
+<style>
+/* Layout: una columna central de 880px; cabecera con pestañas; tarjetas solo para ejemplos y ejercicios. Mismo sistema que el índice "Apuntes de Jaime" y el recurso de probabilidad. */
+:root{
+  --bg:#F1F4F9; --surface:#FFFFFF; --surface-2:#E8EDF5; --ink:#141B26; --muted:#4F5B6E; --line:#CFD7E3;
+  --accent:#2350C4; --accent-ink:#FFFFFF; --accent-soft:#E1E9FB;
+  --ok:#1B7343; --ok-soft:#DCF1E4; --bad:#AE2A20; --bad-soft:#FBE2DF; --hint:#7A5200; --hint-soft:#FFEFC7;
+  --mat:#2350C4; --fyq:#0D7A75; --len:#8A3772;
+  --ball-1:#D13A30; --ball-2:#2A5ED4; --ball-3:#2E8A46;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-math:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F131A; --surface:#181F2A; --surface-2:#212A37; --ink:#E7ECF3; --muted:#A4AEBE; --line:#2E3847;
+  --accent:#8EAEFF; --accent-ink:#0F131A; --accent-soft:#1E2A45;
+  --ok:#72D29C; --ok-soft:#14301F; --bad:#FF8F84; --bad-soft:#3A1A17; --hint:#F4C45A; --hint-soft:#33290F;
+  --mat:#8EAEFF; --fyq:#5BD0C9; --len:#E79BD0;
+  --ball-1:#F0675D; --ball-2:#6E95F5; --ball-3:#5CC27A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F131A; --surface:#181F2A; --surface-2:#212A37; --ink:#E7ECF3; --muted:#A4AEBE; --line:#2E3847;
+  --accent:#8EAEFF; --accent-ink:#0F131A; --accent-soft:#1E2A45;
+  --ok:#72D29C; --ok-soft:#14301F; --bad:#FF8F84; --bad-soft:#3A1A17; --hint:#F4C45A; --hint-soft:#33290F;
+  --mat:#8EAEFF; --fyq:#5BD0C9; --len:#E79BD0;
+  --ball-1:#F0675D; --ball-2:#6E95F5; --ball-3:#5CC27A; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.55;margin:0}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:1.75rem;font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.35rem;font-weight:750;margin-top:8px}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+a{color:var(--accent)}
+.small{font-size:.9rem;color:var(--muted)}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mat)}
+.top{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.crumb{font-size:.95rem}
+.crumb a{text-decoration:none;font-weight:600}
+.crumb a:hover{text-decoration:underline}
+.note{background:var(--surface-2);border-radius:var(--r);padding:10px 14px;font-size:.92rem;color:var(--muted)}
+
+/* Pestañas */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin:18px 0 22px}
+.tab{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;padding:12px 16px;min-height:48px;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;border-radius:8px 8px 0 0}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab:hover{background:var(--surface-2)}
+.panel{display:flex;flex-direction:column;gap:22px}
+
+/* Botones */
+.btn{appearance:none;font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer;line-height:1.2}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{border-color:var(--line);color:var(--ink)}
+.btn.hint{border-color:var(--hint);color:var(--hint);background:var(--hint-soft)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:hover:not(:disabled){filter:brightness(1.05)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* Tarjetas */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+.formula{font-family:var(--font-math);font-size:1.2rem;background:var(--accent-soft);border-radius:10px;padding:12px 16px;overflow-x:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{appearance:none;font:inherit;font-size:.92rem;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+ul.clean{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+
+/* Matemáticas */
+.m{font-family:var(--font-math);font-size:1.08em;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;margin:0 .12em;font-family:var(--font-math)}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em .05em}
+.fr>span:last-child{padding:.05em .2em 0}
+.ov{text-decoration:overline;text-decoration-thickness:2px}
+
+/* Ejemplo resuelto */
+.worked ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:10px}
+.worked li[hidden]{display:none}
+.worked li{padding-left:4px}
+
+/* Tablas */
+.tscroll{overflow-x:auto;max-width:100%}
+table.ct{border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:320px}
+table.ct th,table.ct td{border:1px solid var(--line);padding:8px 12px;text-align:center}
+table.ct th{background:var(--surface-2);font-weight:700}
+table.ct td.tot,table.ct th.tot{font-weight:800}
+table.ct td.hl{background:var(--accent-soft);color:var(--accent);font-weight:800}
+table.ct{margin:8px 0}
+table.sum6{min-width:0}
+table.sum6 td,table.sum6 th{padding:5px 8px}
+
+/* Ejercicios */
+.prob-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.92rem;color:var(--muted);font-weight:600}
+.bar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.cat-name{font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mat)}
+.prob-text{font-size:1.12rem}
+.visual{display:flex;flex-direction:column;gap:8px;min-width:0}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:st}
+ol.steps>li{counter-increment:st;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+ol.steps>li .q::before{content:"Paso " counter(st) ". ";font-weight:800;color:var(--muted)}
+ol.steps>li.done{background:var(--surface-2);border-color:transparent}
+ol.steps>li.locked{opacity:.5}
+.ans-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ans{font:inherit;font-size:1.15rem;min-height:52px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:12em;max-width:100%}
+.ans:focus{border-color:var(--accent);outline:none}
+.key{appearance:none;font:inherit;font-size:1.2rem;font-weight:800;min-width:48px;min-height:52px;border:2px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);cursor:pointer}
+.fb{border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.fb:empty{display:none}
+.fb.ok{background:var(--ok-soft);color:var(--ink);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--ink);border-left:5px solid var(--bad)}
+.fb.info{background:var(--surface-2)}
+.fb .tag{font-weight:800}
+.fb.ok .tag{color:var(--ok)} .fb.bad .tag{color:var(--bad)}
+.given{font-weight:700}
+.hints{display:flex;flex-direction:column;gap:8px}
+.hintbox{background:var(--hint-soft);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.hintbox .tag{font-weight:800;color:var(--hint)}
+.endbox{border-top:2px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:12px}
+.result{font-weight:800;font-size:1.1rem}
+.result.r-primera{color:var(--ok)} .result.r-ayuda{color:var(--hint)} .result.r-no{color:var(--bad)}
+
+/* Inicio de práctica y resumen */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.mode{appearance:none;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:96px}
+.mode:hover{border-color:var(--accent)}
+.mode.main{border-color:var(--accent);background:var(--accent-soft)}
+.mode strong{font-size:1.08rem}
+.mode span{color:var(--muted);font-size:.95rem}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface-2);border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.8rem;font-variant-numeric:tabular-nums}
+.stat.s-ok b{color:var(--ok)} .stat.s-h b{color:var(--hint)} .stat.s-no b{color:var(--bad)}
+table.res{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.95rem}
+table.res th,table.res td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+table.res td.n,table.res th.n{text-align:center}
+
+.sim-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.9rem;font-weight:700;color:var(--muted)}
+select{font:inherit;min-height:48px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);max-width:100%}
+.sim-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.check{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px}
+
+/* Polinomios */
+.pm{font-family:var(--font-math);font-size:1.08em}
+.pm .tm{white-space:nowrap}
+.pm sup{font-size:.7em;line-height:0}
+.formula .pm{font-size:1em}
+.label-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.lbl{background:var(--surface-2);border-radius:10px;padding:10px 12px;min-width:0}
+.lbl b{display:block;font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.lbl span.v{font-size:1.1rem}
+.lbl.wide{grid-column:1/-1}
+
+/* División larga (estilo cuaderno: se cambia el signo y se suma) */
+table.ldiv{border-collapse:collapse;font-family:var(--font-math);font-size:1.08rem;margin:4px 0}
+table.ldiv td{padding:3px 6px;text-align:right;white-space:nowrap}
+table.ldiv td.t.sub{color:var(--muted)}
+table.ldiv tr.rem td.t{border-top:2px solid var(--ink)}
+table.ldiv td.gap{width:14px;padding:0}
+table.ldiv td.dv{border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);text-align:left;padding:3px 12px}
+table.ldiv td.qt{border-left:2px solid var(--ink);text-align:left;padding:3px 12px;color:var(--accent);font-weight:700}
+table.ldiv td.last{color:var(--accent);font-weight:700}
+
+/* Tabla de Ruffini */
+table.ruf{border-collapse:collapse;font-family:var(--font-math);font-size:1.12rem;font-variant-numeric:tabular-nums;margin:4px 0}
+table.ruf td{min-width:2.6em;height:2.2em;padding:4px 8px;text-align:center;white-space:nowrap}
+table.ruf td.ac{border-right:2px solid var(--ink);font-weight:800;color:var(--accent)}
+table.ruf tr.bot td{border-top:2px solid var(--ink)}
+table.ruf tr.bot td.ac{border-top:0}
+table.ruf td.rl{border-left:2px solid var(--ink)}
+table.ruf td.rest span{border:2px solid var(--accent);border-radius:6px;padding:0 6px}
+table.ruf td.hl{background:var(--hint-soft);border-radius:6px}
+table.ruf td.qc{color:var(--accent);font-weight:700}
+
+/* Constructor de polinomios */
+.coefgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.cbox{background:var(--surface-2);border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.cbox .cl{font-family:var(--font-math);font-weight:700}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{appearance:none;font:inherit;font-size:1.3rem;font-weight:800;width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.stepper output{min-width:2.2em;text-align:center;font-family:var(--font-math);font-size:1.2rem;font-weight:700}
+.ruf-msg{background:var(--accent-soft);border-radius:10px;padding:10px 14px;min-height:3em}
+.inline-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:end}
+.txt{font:inherit;font-size:1.1rem;min-height:52px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%}
+.txt:focus{border-color:var(--accent);outline:none}
+.choice-row{display:flex;gap:10px;flex-wrap:wrap}
+.ans.wide{width:20em}
+
+@media (max-width:520px){
+  body{font-size:17px}
+  h1{font-size:1.5rem}
+  .card{padding:16px}
+  .tab{padding:10px 12px}
+  .stats{gap:6px}
+  .stat b{font-size:1.5rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <p class="crumb" id="crumb" hidden><a id="indexLink" href="#">← Apuntes de Jaime</a></p>
+    <p class="eyebrow">Matemáticas · 4º ESO · Tema 3</p>
+    <h1>Polinomios</h1>
+    <p>Repasa los elementos de un polinomio, las operaciones, la división y la regla de Ruffini. Después practica con ejercicios que cambian cada vez.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab" role="tab" id="tab-aprende" aria-controls="aprende" aria-selected="true">Aprende</button>
+    <button class="tab" role="tab" id="tab-experimenta" aria-controls="experimenta" aria-selected="false">Experimenta</button>
+    <button class="tab" role="tab" id="tab-practica" aria-controls="practica" aria-selected="false">Practica</button>
+  </nav>
+
+  <main>
+  <!-- ================= APRENDE ================= -->
+  <section class="panel" id="aprende" role="tabpanel" aria-labelledby="tab-aprende">
+    <div class="chips" aria-label="Apartados">
+      <button class="chip" data-go="t-elementos">Elementos</button>
+      <button class="chip" data-go="t-operaciones">Suma, resta y producto</button>
+      <button class="chip" data-go="t-division">Algoritmo de la división</button>
+      <button class="chip" data-go="t-ruffini">Regla de Ruffini</button>
+    </div>
+
+    <div class="section" id="t-elementos">
+      <h2>Elementos de un polinomio</h2>
+      <p>Un polinomio es una suma de monomios. Este es el ejemplo de clase:</p>
+      <div class="formula" id="exElemPoly"></div>
+      <div class="label-grid" id="exElemLabels"></div>
+      <ul class="clean">
+        <li><strong>Grado</strong>: el mayor exponente de <span class="pm">x</span>.</li>
+        <li><strong>Término principal</strong> (o director): el de mayor grado. Su número es el coeficiente principal.</li>
+        <li><strong>Término independiente</strong>: el que no lleva <span class="pm">x</span>. Si no aparece, vale 0.</li>
+        <li><strong>Coeficientes</strong>: los números que acompañan a cada potencia de <span class="pm">x</span>, de mayor a menor grado y con un 0 en cada grado que falte. Un polinomio de grado <span class="pm">n</span> siempre tiene <span class="pm">n + 1</span> coeficientes.</li>
+        <li><strong>Reducido</strong>: no hay dos términos del mismo grado. <strong>Ordenado</strong>: los términos van de mayor a menor grado. <strong>Completo</strong>: aparecen todos los grados, desde el mayor hasta el término independiente.</li>
+      </ul>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto</h3>
+        <p>Señala los elementos de <span class="pm">Q(x) = −7 + 5x + 3x<sup>4</sup> − 2x<sup>3</sup></span> y di qué características tiene.</p>
+        <ol>
+          <li><strong>Ordénalo</strong> de mayor a menor grado: <span class="pm">Q(x) = 3x<sup>4</sup> − 2x<sup>3</sup> + 5x − 7</span>. Está reducido, porque no hay dos términos del mismo grado.</li>
+          <li><strong>Grado</strong>: 4, el mayor exponente. <strong>Número de términos</strong>: 4.</li>
+          <li><strong>Término principal</strong>: <span class="pm">3x<sup>4</sup></span>. <strong>Término independiente</strong>: <span class="pm">−7</span>. El signo forma parte del término.</li>
+          <li><strong>Coeficientes</strong>: <span class="pm">3, −2, 0, 5, −7</span>. El 0 corresponde a <span class="pm">x<sup>2</sup></span>, que no aparece. Son 5, uno más que el grado.</li>
+          <li><strong>No es completo</strong>, porque le falta el término en <span class="pm">x<sup>2</sup></span>. Tal como venía escrito tampoco estaba ordenado.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+    </div>
+
+    <div class="section" id="t-operaciones">
+      <h2>Suma, resta y producto</h2>
+      <p><strong>Sumar</strong>: se agrupan los términos semejantes (los que tienen la misma potencia de <span class="pm">x</span>) y se suman sus coeficientes. La parte con <span class="pm">x</span> no cambia: <span class="pm">3x<sup>2</sup> + 5x<sup>2</sup> = 8x<sup>2</sup></span>.</p>
+      <p><strong>Restar</strong> es sumar el opuesto. El signo menos delante de un paréntesis cambia el signo de <strong>todos</strong> sus términos, no solo del primero.</p>
+      <p><strong>Multiplicar</strong>: cada término del primero por cada término del segundo. Los coeficientes se multiplican y los exponentes se suman:</p>
+      <div class="formula"><span class="pm">x<sup>a</sup> · x<sup>b</sup> = x<sup>a + b</sup></span>   Por ejemplo, <span class="pm">2x<sup>2</sup> · (−3x<sup>3</sup>) = −6x<sup>5</sup></span></div>
+      <p>Para los ejemplos, toma <span class="pm">P(x) = 3x<sup>2</sup> − 2x + 1</span> y <span class="pm">Q(x) = x<sup>2</sup> + 4x − 5</span>.</p>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto: resta</h3>
+        <p>Calcula <span class="pm">P(x) − Q(x)</span>.</p>
+        <ol>
+          <li><strong>Quita los paréntesis.</strong> El menos cambia el signo de todos los términos de Q: <span class="pm">(3x<sup>2</sup> − 2x + 1) − (x<sup>2</sup> + 4x − 5) = 3x<sup>2</sup> − 2x + 1 − x<sup>2</sup> − 4x + 5</span>.</li>
+          <li><strong>Agrupa los semejantes</strong>: <span class="pm">(3x<sup>2</sup> − x<sup>2</sup>) + (−2x − 4x) + (1 + 5)</span>.</li>
+          <li><strong>Resultado</strong>: <span class="pm">P(x) − Q(x) = 2x<sup>2</sup> − 6x + 6</span>.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto: producto</h3>
+        <p>Calcula <span class="pm">P(x) · Q(x)</span>.</p>
+        <ol>
+          <li><strong>Primer término de P por todo Q</strong>: <span class="pm">3x<sup>2</sup> · (x<sup>2</sup> + 4x − 5) = 3x<sup>4</sup> + 12x<sup>3</sup> − 15x<sup>2</sup></span>.</li>
+          <li><strong>Segundo término</strong>: <span class="pm">−2x · (x<sup>2</sup> + 4x − 5) = −2x<sup>3</sup> − 8x<sup>2</sup> + 10x</span>.</li>
+          <li><strong>Tercer término</strong>: <span class="pm">1 · (x<sup>2</sup> + 4x − 5) = x<sup>2</sup> + 4x − 5</span>.</li>
+          <li><strong>Suma y reduce</strong>: <span class="pm">3x<sup>4</sup> + (12 − 2)x<sup>3</sup> + (−15 − 8 + 1)x<sup>2</sup> + (10 + 4)x − 5 = 3x<sup>4</sup> + 10x<sup>3</sup> − 22x<sup>2</sup> + 14x − 5</span>.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+      <p class="small">Comprobación rápida: el grado del producto es la suma de los grados (2 + 2 = 4).</p>
+    </div>
+
+    <div class="section" id="t-division">
+      <h2>Algoritmo de la división</h2>
+      <p>Para dividir <span class="pm">D(x) : d(x)</span>, el dividendo y el divisor tienen que estar reducidos y ordenados, y el grado del dividendo tiene que ser mayor o igual que el del divisor. Deja un hueco para cada grado que falte en el dividendo.</p>
+      <ul class="clean">
+        <li><strong>1.º</strong> Divide el término principal del dividendo entre el término principal del divisor. Ese es un término del cociente.</li>
+        <li><strong>2.º</strong> Multiplica ese término por todo el divisor, cambia el signo del resultado y súmalo al dividendo.</li>
+        <li><strong>3.º</strong> Vuelve a los pasos 1 y 2 con lo que queda, hasta que su grado sea menor que el del divisor. Eso es el resto.</li>
+      </ul>
+      <div class="formula"><span class="pm">D(x) = d(x) · C(x) + R(x)</span>   con grado de R menor que grado de d</div>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto</h3>
+        <p>Divide <span class="pm">(2x<sup>4</sup> + 3x<sup>3</sup> − x + 5) : (x<sup>2</sup> + x − 2)</span>.</p>
+        <ol>
+          <li><strong>Prepara la división.</strong> Está ordenado; falta el término en <span class="pm">x<sup>2</sup></span>, así que dejamos su hueco. Grado del dividendo 4, mayor que 2.<div class="tscroll" id="wd0"></div></li>
+          <li><strong>Primer término del cociente</strong>: <span class="pm">2x<sup>4</sup> : x<sup>2</sup> = 2x<sup>2</sup></span>. Multiplicamos <span class="pm">2x<sup>2</sup> · (x<sup>2</sup> + x − 2) = 2x<sup>4</sup> + 2x<sup>3</sup> − 4x<sup>2</sup></span>, le cambiamos el signo y lo sumamos:<div class="tscroll" id="wd1"></div></li>
+          <li><strong>Repetimos</strong> con <span class="pm">x<sup>3</sup></span>: <span class="pm">x<sup>3</sup> : x<sup>2</sup> = x</span>. Multiplicamos <span class="pm">x · (x<sup>2</sup> + x − 2) = x<sup>3</sup> + x<sup>2</sup> − 2x</span>, cambiamos el signo y sumamos:<div class="tscroll" id="wd2"></div></li>
+          <li><strong>Otra vez</strong>: <span class="pm">3x<sup>2</sup> : x<sup>2</sup> = 3</span>. Multiplicamos <span class="pm">3 · (x<sup>2</sup> + x − 2) = 3x<sup>2</sup> + 3x − 6</span>, cambiamos el signo y sumamos:<div class="tscroll" id="wd3"></div></li>
+          <li><strong>Paramos</strong>: lo que queda, <span class="pm">−2x + 11</span>, es de grado 1, menor que el del divisor. Así que <span class="pm">C(x) = 2x<sup>2</sup> + x + 3</span> y <span class="pm">R(x) = −2x + 11</span>.</li>
+          <li><strong>Comprobación</strong>: <span class="pm">(x<sup>2</sup> + x − 2)(2x<sup>2</sup> + x + 3) + (−2x + 11) = 2x<sup>4</sup> + 3x<sup>3</sup> + x − 6 − 2x + 11 = 2x<sup>4</sup> + 3x<sup>3</sup> − x + 5</span>. Sale el dividendo.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button></div>
+      </div>
+    </div>
+
+    <div class="section" id="t-ruffini">
+      <h2>Regla de Ruffini</h2>
+      <p>Sirve para hacer de forma rápida la división de un polinomio <span class="pm">P(x)</span> entre un binomio del tipo <span class="pm">x − a</span>. Lo primero es encontrar <span class="pm">a</span>, con cuidado con el signo:</p>
+      <div class="tscroll"><table class="ct"><tr><th>Divisor</th><th>Se escribe como x − a</th><th>a</th></tr>
+        <tr><td><span class="pm">x − 3</span></td><td><span class="pm">x − 3</span></td><td><strong>3</strong></td></tr>
+        <tr><td><span class="pm">x + 1</span></td><td><span class="pm">x − (−1)</span></td><td><strong>−1</strong></td></tr>
+        <tr><td><span class="pm">x + <span class="fr"><span>3</span><span>5</span></span></span></td><td><span class="pm">x − (−<span class="fr"><span>3</span><span>5</span></span>)</span></td><td><strong>−<span class="fr"><span>3</span><span>5</span></span></strong></td></tr>
+      </table></div>
+      <ul class="clean">
+        <li>Arriba van los coeficientes del dividendo, ordenados y con un 0 en cada grado que falte (grado <span class="pm">n</span>: <span class="pm">n + 1</span> coeficientes).</li>
+        <li>Se baja el primero. Después, una y otra vez: <strong>multiplica</strong> por <span class="pm">a</span>, colócalo debajo del siguiente coeficiente y <strong>suma</strong>.</li>
+        <li>El último número de abajo es el <strong>resto</strong>. Los demás son los coeficientes del <strong>cociente</strong>, que tiene un grado menos que el dividendo.</li>
+      </ul>
+      <div class="card worked" data-worked>
+        <h3>Ejemplo resuelto</h3>
+        <p>Divide <span class="pm">(2x<sup>4</sup> − 5x<sup>2</sup> + 3x − 4) : (x + 2)</span> por Ruffini.</p>
+        <ol>
+          <li><strong>Busca a</strong>: <span class="pm">x + 2 = x − (−2)</span>, así que <span class="pm">a = −2</span>.</li>
+          <li><strong>Coeficientes del dividendo</strong>: falta <span class="pm">x<sup>3</sup></span>, así que son <span class="pm">2, 0, −5, 3, −4</span> (5 coeficientes para grado 4).<div class="tscroll" id="wr0"></div></li>
+          <li><strong>Baja el 2</strong>. Multiplica <span class="pm">(−2) · 2 = −4</span>, ponlo debajo del 0 y suma: <span class="pm">0 + (−4) = −4</span>.<div class="tscroll" id="wr1"></div></li>
+          <li><strong>Sigue igual</strong>: <span class="pm">(−2) · (−4) = 8</span> y <span class="pm">−5 + 8 = 3</span>; <span class="pm">(−2) · 3 = −6</span> y <span class="pm">3 + (−6) = −3</span>; <span class="pm">(−2) · (−3) = 6</span> y <span class="pm">−4 + 6 = 2</span>.<div class="tscroll" id="wr2"></div></li>
+          <li><strong>Lee el resultado</strong>: <span class="pm">C(x) = 2x<sup>3</sup> − 4x<sup>2</sup> + 3x − 3</span> (grado 3, uno menos que el dividendo) y <span class="pm">R = 2</span>.</li>
+        </ol>
+        <div class="row"><button class="btn" data-next>Siguiente paso</button><button class="btn ghost" data-all>Ver todo</button><button class="btn ghost" data-tab="experimenta">Hacerlo paso a paso</button></div>
+      </div>
+    </div>
+    <div class="row"><button class="btn primary" data-tab="practica">Ir a practicar</button></div>
+  </section>
+
+  <!-- ================= EXPERIMENTA ================= -->
+  <section class="panel" id="experimenta" role="tabpanel" aria-labelledby="tab-experimenta" hidden>
+    <div class="section">
+      <h2>Construye un polinomio</h2>
+      <p>Cambia los coeficientes y mira cómo cambian el grado, los términos y si el polinomio es completo. Pon un coeficiente a 0 para quitar ese término.</p>
+    </div>
+    <div class="card">
+      <div class="coefgrid" id="builder"></div>
+      <div class="row"><button class="btn ghost" id="bRandom" type="button">Al azar</button><button class="btn ghost" id="bClass" type="button">Ejemplo de clase</button><button class="btn ghost" id="bZero" type="button">Todo a cero</button></div>
+      <div class="formula" id="bPoly" aria-live="polite"></div>
+      <div class="label-grid" id="bOut"></div>
+    </div>
+
+    <div class="section" id="lab-ruffini">
+      <h2>Ruffini paso a paso</h2>
+      <p>Escribe un dividendo y un divisor del tipo <span class="pm">x − a</span>. Avanza paso a paso: se resalta lo que se hace en cada momento.</p>
+    </div>
+    <div class="card">
+      <div class="inline-fields">
+        <div class="field"><label for="rDivd">Dividendo</label><input class="txt" id="rDivd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="x^5 + 2x^4 − x^3 + x"></div>
+        <div class="field"><label for="rDivs">Divisor</label><input class="txt" id="rDivs" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="x − 2"></div>
+        <button class="btn primary" id="rPrep" type="button">Preparar la tabla</button>
+      </div>
+      <p class="small">Escribe los exponentes con ^ (x^3) o con ³. El primero es el ejemplo de clase.</p>
+      <div class="fb" id="rErr"></div>
+      <div id="rBox" hidden>
+        <div class="tscroll" id="rTable"></div>
+        <div class="ruf-msg" id="rMsg" aria-live="polite"></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost" id="rBack" type="button">Paso anterior</button><button class="btn primary" id="rNext" type="button">Siguiente paso</button><button class="btn ghost" id="rAll" type="button">Ver todo</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRACTICA ================= -->
+  <section class="panel" id="practica" role="tabpanel" aria-labelledby="tab-practica" hidden>
+    <div id="pHome" class="panel">
+      <div class="section">
+        <h2>Elige cómo practicar</h2>
+        <p>Escribe los polinomios así: <span class="pm">3x^2 − 5x + 1</span>. Para los exponentes puedes usar ^ o los botones ², ³ y ⁴. Da igual el orden de los términos y los espacios. Las listas de números van separadas por comas: <span class="pm">4, −1, 0, 2</span>.</p>
+      </div>
+      <div class="modes">
+        <button class="mode main" data-mode="completa"><strong>Sesión completa</strong><span>8 ejercicios de menos a más. Unos 20 minutos.</span></button>
+        <button class="mode" data-mode="1"><strong>Nivel 1 · Elementos</strong><span>Grado, términos, coeficientes, completo u ordenado.</span></button>
+        <button class="mode" data-mode="2"><strong>Nivel 2 · Operaciones</strong><span>Sumar, restar y multiplicar polinomios.</span></button>
+        <button class="mode" data-mode="3"><strong>Nivel 3 · División</strong><span>Algoritmo de la división: cociente C(x) y resto R(x).</span></button>
+        <button class="mode" data-mode="4"><strong>Nivel 4 · Ruffini</strong><span>Dividir entre x − a con la regla de Ruffini.</span></button>
+      </div>
+      <div class="card" id="history"></div>
+    </div>
+    <div id="pRun" class="card" hidden></div>
+    <div id="pSum" class="panel" hidden></div>
+  </section>
+  </main>
+</div>
+
+<script>
+// BEGIN-LOGIC
+/* ---------- Fracciones exactas (para Ruffini con a fraccionario y para leer respuestas) ---------- */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}
+function F(n,d){if(d===undefined)d=1;if(d===0)throw new Error('denominador 0');if(d<0){n=-n;d=-d;}const g=gcd(n,d);return {n:(n/g)||0,d:d/g};}
+const add=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d);
+const mul=(a,b)=>F(a.n*b.n,a.d*b.d);
+const toF=v=>typeof v==='number'?F(v):v;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const range=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r;};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+const rndNZ=m=>(Math.random()<0.5?-1:1)*rnd(1,m);
+function joinY(a){return a.length<=1?(a[0]||''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];}
+
+/* ---------- Polinomios: arrays de enteros indexados por grado (c[0] = término independiente) ---------- */
+const pz=n=>new Array(n).fill(0);
+function ptrim(a){a=a.map(v=>v||0);while(a.length>1&&a[a.length-1]===0)a.pop();if(!a.length)a=[0];return a;}
+function pdeg(a){a=ptrim(a);return (a.length===1&&a[0]===0)?-1:a.length-1;}
+function padd(a,b){const n=Math.max(a.length,b.length),r=pz(n);for(let i=0;i<n;i++)r[i]=(a[i]||0)+(b[i]||0);return ptrim(r);}
+const pneg=a=>a.map(v=>v===0?0:-v);
+const psub=(a,b)=>padd(a,pneg(b));
+function pmul(a,b){const r=pz(a.length+b.length-1);for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++)r[i+j]+=a[i]*b[j];return ptrim(r);}
+function peq(a,b){a=ptrim(a);b=ptrim(b);return a.length===b.length&&a.every((v,i)=>v===b[i]);}
+function mono(k,d){const c=pz(d+1);c[d]=k;return c;}
+function nzDegs(c){const o=[];for(let d=c.length-1;d>=0;d--)if(c[d])o.push(d);return o;}
+const maxAbs=a=>Math.max(...a.map(v=>Math.abs(v)));
+// División larga con divisor mónico: devuelve cociente, resto y cada paso (término del cociente, producto con el signo cambiado y lo que queda)
+function longDiv(D,d){
+  let R=ptrim(D);const dd=pdeg(d);const C=pz(Math.max(1,pdeg(D)-dd+1));const steps=[];
+  while(pdeg(R)>=dd){const k=pdeg(R)-dd;const q=R[pdeg(R)]/d[dd];C[k]=q;const neg=pneg(pmul(d,mono(q,k)));R=padd(R,neg);steps.push({q,k,neg,rem:R});}
+  return {C:ptrim(C),R:ptrim(R),steps};
+}
+// Ruffini: cs = coeficientes de mayor a menor grado (enteros o fracciones)
+function ruffini(cs,a){cs=cs.map(toF);a=toF(a);const res=[cs[0]],prods=[null];for(let i=1;i<cs.length;i++){const p=mul(a,res[i-1]);prods.push(p);res.push(add(cs[i],p));}return {prods,res};}
+function ruffI(cs,a){const res=[cs[0]];for(let i=1;i<cs.length;i++)res.push(cs[i]+a*res[i-1]);return res;}
+
+/* ---------- Escritura ---------- */
+function frH(n,d){return d===1?String(n):`<span class="fr"><span>${n}</span><span>${d}</span></span>`;}
+function absH(f){return frH(Math.abs(f.n),f.d);}
+function fNumH(v){const f=toF(v);return (f.n<0?'−':'')+absH(f);}
+const par=v=>toF(v).n<0?'('+fNumH(v)+')':fNumH(v);
+const xpow=d=>d===0?'':d===1?'x':`x<sup>${d}</sup>`;
+function termH(v,d,first){const f=toF(v);const neg=f.n<0;const one=Math.abs(f.n)===1&&f.d===1&&d>0;const body=(one?'':absH(f))+xpow(d);
+  return `<span class="tm">${first?(neg?'−':''):(neg?' − ':' + ')}${body}</span>`;}
+// order: grados en el orden en que se escriben (por defecto, de mayor a menor y sin los ceros)
+function polyH(c,order,cont){c=c.map(toF);if(!order){order=[];for(let d=c.length-1;d>=0;d--)if(c[d].n!==0)order.push(d);}
+  if(!order.length)return '<span class="pm">0</span>';
+  return '<span class="pm">'+order.map((d,i)=>termH(c[d],d,i===0&&!cont)).join('')+'</span>';}
+const monoH=(k,d)=>polyH(mono(k,d));
+const parT=(v,d)=>v<0?'('+termH(v,d,true)+')':termH(v,d,true);
+const listH=a=>'<span class="pm">'+a.map(fNumH).join(', ')+'</span>';
+function termName(d){return d===0?'el término independiente':`el término en <span class="pm">${xpow(d)}</span>`;}
+
+/* ---------- Lectura de respuestas ---------- */
+const SUPS={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
+function norm(raw){
+  let s=String(raw==null?'':raw).trim().toLowerCase().replace(/[−–—]/g,'-').replace(/\s+/g,'');
+  s=s.replace(/^[a-z](\(x\))?=/,''); // «C(x)=…», «R=…»
+  return s;
+}
+function parsePoly(raw){
+  let s=norm(raw);if(!s)return null;
+  s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'^'+[...m].map(ch=>SUPS[ch]).join('')).replace(/[·*]/g,'');
+  for(let i=0;i<3;i++)s=s.replace(/\+-|-\+/g,'-').replace(/--/g,'+').replace(/\+\+/g,'+');
+  if(/[^0-9x^+\-.,\/]/.test(s))return {err:'formato'};
+  if(s[0]!=='+'&&s[0]!=='-')s='+'+s;
+  const re=/([+-])(\d+(?:[.,]\d+)?(?:\/\d+)?)?(x(?:\^(\d+))?)?/y;const c=[];let pos=0;
+  while(pos<s.length){re.lastIndex=pos;const m=re.exec(s);if(!m||(!m[2]&&!m[3]))return {err:'formato'};
+    pos=re.lastIndex;let f=F(1);
+    if(m[2]){const [num,den]=m[2].replace(',','.').split('/');const dd=den?+den:1;if(dd===0)return {err:'formato'};const dec=(num.split('.')[1]||'');f=F(parseInt(num.replace('.',''),10),Math.pow(10,dec.length)*dd);}
+    if(m[1]==='-')f=F(-f.n,f.d);
+    const d=m[3]?(m[4]!==undefined?parseInt(m[4],10):1):0;if(d>30)return {err:'formato'};
+    while(c.length<=d)c.push(F(0));c[d]=add(c[d],f);}
+  if(!c.length)return {err:'formato'};
+  while(c.length>1&&c[c.length-1].n===0)c.pop();
+  return {kind:'poly',c,raw};
+}
+function parseNum(raw){const s=norm(raw);if(!s)return null;if(/^[+-]?\d+$/.test(s))return {kind:'num',v:parseInt(s,10)||0};if(/x/.test(s))return {err:'x'};return {err:'formato'};}
+function parseList(raw){let s=String(raw==null?'':raw).trim().replace(/[−–—]/g,'-').replace(/[\[\]{}()|]/g,' ');if(!s)return null;
+  const parts=s.split(/[\s;,]+/).filter(Boolean);if(!parts.length)return null;if(!parts.every(p=>/^[+-]?\d+$/.test(p)))return {err:'formato'};return {kind:'list',v:parts.map(p=>parseInt(p,10)||0)};}
+// ¿el polinomio leído (fracciones) coincide con el entero c?
+function polyEq(g,c){const n=Math.max(g.length,c.length);for(let i=0;i<n;i++){const gv=g[i]||F(0),cv=c[i]||0;if(gv.d!==1||gv.n!==cv)return false;}return true;}
+const listEq=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+
+/* ---------- Diagnóstico de una respuesta concreta ---------- */
+function diagPoly(g,a){
+  const n=Math.max(g.length,a.length);const wrong=[],missing=[],extra=[],flip=[],other=[];let nTerms=0;
+  for(let d=n-1;d>=0;d--){const gv=g[d]||F(0),av=a[d]||0;if(av)nTerms++;if(gv.d===1&&gv.n===av)continue;wrong.push(d);
+    if(av&&gv.n===0)missing.push(d);else if(!av)extra.push(d);else if(gv.d===1&&gv.n===-av)flip.push(d);else other.push(d);}
+  const nm=ds=>joinY(ds.map(termName));const out=[];
+  if(flip.length&&flip.length===wrong.length&&flip.length===nTerms)return 'Te han salido todos los signos cambiados.';
+  if(flip.length)out.push(`Revisa el signo de ${nm(flip)}.`);
+  if(missing.length)out.push(`Te falta ${nm(missing)}.`);
+  if(extra.length)out.push(`Sobra ${nm(extra)}: en el resultado no hay término de ese grado.`);
+  if(other.length)out.push(`${nm(other).replace(/^el/,'El')} no ${other.length>1?'son correctos':'es correcto'}.`);
+  const okN=nTerms-wrong.filter(d=>(a[d]||0)!==0).length;
+  if(okN>0)out.push(okN===1?'Lo demás está bien.':'Los demás términos están bien.');
+  return out.join(' ');
+}
+function diagList(g,a,lenMsg){
+  if(g.length!==a.length)return lenMsg||`Has escrito ${g.length} número${g.length>1?'s':''} y tienen que ser ${a.length}.`;
+  if(listEq(g,a.slice().reverse()))return 'Están al revés: se empieza por el de mayor grado.';
+  const bad=[];g.forEach((v,i)=>{if(v!==a[i])bad.push(i+1);});
+  if(bad.every(i=>g[i-1]===-a[i-1]))return `Revisa el signo del ${joinY(bad.map(i=>i+'.º'))} número.`;
+  return `${bad.length>1?'Fallan':'Falla'} el ${joinY(bad.map(i=>i+'.º'))} número${bad.length>1?'s':''}. ${bad.length<a.length?'Los demás están bien.':''}`;
+}
+function ansH(step){return step.type==='poly'?polyH(step.ans):step.type==='list'?listH(step.ans):step.type==='choice'?step.opts[step.ans]:`<span class="pm">${fNumH(step.ans)}</span>`;}
+function givenH(step,p){return p.kind==='poly'?polyH(p.c):p.kind==='list'?listH(p.v):`<span class="pm">${fNumH(p.v)}</span>`;}
+const FMT_POLY='No entiendo cómo está escrito. Escribe el polinomio así: 3x^2 − 5x + 1 (puedes usar los botones x, ², ³).';
+function checkStep(step,raw){
+  if(step.type==='num'){
+    const p=parseNum(raw);if(!p)return {status:'empty',msg:'Escribe tu respuesta antes de comprobar.'};
+    if(p.err==='x')return {status:'format',msg:'Aquí se pide solo un número, sin x.'};
+    if(p.err)return {status:'format',msg:'Escribe un número entero, por ejemplo −3.'};
+    if(p.v===step.ans)return {status:'ok',p};
+    for(const m of step.mistakes||[])if(m.v!==step.ans&&m.v===p.v)return {status:'bad',msg:m.msg,p};
+    if(p.v===-step.ans)return {status:'bad',msg:'El valor es correcto, pero el signo no.',p};
+    return {status:'bad',msg:step.why||'No coincide con el resultado.',p};
+  }
+  if(step.type==='poly'){
+    const p=parsePoly(raw);if(!p)return {status:'empty',msg:'Escribe tu respuesta antes de comprobar.'};
+    if(p.err)return {status:'format',msg:FMT_POLY};
+    if(polyEq(p.c,step.ans))return {status:'ok',p};
+    if(step.mono&&p.c.length===1&&p.c[0].d===1&&p.c[0].n===step.ans[step.ans.length-1])return {status:'format',msg:'Escribe el término completo, con su x y su exponente, no solo el número.'};
+    for(const m of step.mistakes||[])if(!peq(m.c,step.ans)&&polyEq(p.c,m.c))return {status:'bad',msg:m.msg,p};
+    if(step.check){const msg=step.check(p.c);if(msg)return {status:'bad',msg,p};}
+    return {status:'bad',msg:diagPoly(p.c,step.ans),p};
+  }
+  if(step.type==='list'){
+    const p=parseList(raw);if(!p)return {status:'empty',msg:'Escribe tu respuesta antes de comprobar.'};
+    if(p.err)return {status:'format',msg:'Escribe números enteros separados por comas, por ejemplo: 4, −1, 0, 2.'};
+    if(listEq(p.v,step.ans))return {status:'ok',p};
+    for(const m of step.mistakes||[])if(!listEq(m.v,step.ans)&&listEq(p.v,m.v))return {status:'bad',msg:m.msg,p};
+    return {status:'bad',msg:diagList(p.v,step.ans,step.lenMsg),p};
+  }
+  return {status:'format',msg:''};
+}
+
+/* ---------- Dibujos: división larga y tabla de Ruffini ---------- */
+function cellH(v,d,first){return v?termH(v,d,first).replace('<span class="tm"> ','<span class="tm">'):'';}
+function rowCells(c,n,cls){let h='',first=true;for(let d=n;d>=0;d--){const v=c[d]||0;h+=`<td class="t${cls?' '+cls:''}">${cellH(v,d,first)}</td>`;if(v)first=false;}return h;}
+// upto: cuántas vueltas del algoritmo se muestran
+function ldivH(D,d,upto){
+  const n=pdeg(D);const L=longDiv(D,d);const st=L.steps.slice(0,upto===undefined?Infinity:upto);
+  const Cp=pz(L.C.length);st.forEach(s=>{Cp[s.k]=s.q;});
+  let h='<table class="ldiv"><tr>'+rowCells(D,n)+`<td class="gap"></td><td class="dv">${polyH(d)}</td></tr>`;
+  st.forEach((s,i)=>{
+    h+='<tr class="sub">'+rowCells(s.neg,n,'sub')+'<td class="gap"></td>'+(i===0?`<td class="qt">${polyH(Cp)}</td>`:'<td></td>')+'</tr>';
+    const r=s.rem;const top=pdeg(r);let cells='';let first=true;
+    for(let dg=n;dg>=0;dg--){const v=r[dg]||0;const show=dg<=top||(top<0&&dg===0);const isLast=i===L.steps.length-1;
+      cells+=`<td class="t${isLast?' last':''}">${show?(top<0?'0':cellH(v,dg,first)):''}</td>`;if(v&&show)first=false;}
+    h+='<tr class="rem">'+cells+'<td class="gap"></td><td></td></tr>';
+  });
+  if(!st.length)h+='<tr><td colspan="'+(n+1)+'"></td><td class="gap"></td><td class="qt"> </td></tr>';
+  return h+'</table>';
+}
+// upto: acciones hechas (1 = bajar el primero; luego multiplicar y sumar alternos); hl: resaltar la última
+function rufH(cs,a,upto,hl){
+  const R=ruffini(cs,a);const n=cs.length;const total=2*n-1;if(upto===undefined)upto=total;
+  const shownP=i=>i>=1&&2*i-1<upto, shownR=i=>i===0?upto>=1:2*i<upto;
+  let H={top:{},mid:{},bot:{},a:false};
+  if(hl&&upto>0){const k=upto;if(k===1){H.top[0]=1;H.bot[0]=1;}else if(k%2===0){const i=k/2;H.bot[i-1]=1;H.mid[i]=1;H.a=true;}else{const i=(k-1)/2;H.top[i]=1;H.mid[i]=1;H.bot[i]=1;}}
+  const cl=(i,set,extra)=>{const c=[];if(i===n-1)c.push('rl');if(set[i])c.push('hl');if(extra)c.push(extra);return c.length?` class="${c.join(' ')}"`:'';};
+  let h='<table class="ruf"><tr><td class="ac"></td>'+cs.map((v,i)=>`<td${cl(i,H.top)}>${fNumH(v)}</td>`).join('')+'</tr>';
+  h+=`<tr><td class="ac${H.a?' hl':''}">${fNumH(a)}</td>`+cs.map((v,i)=>`<td${cl(i,H.mid)}>${shownP(i)?fNumH(R.prods[i]):''}</td>`).join('')+'</tr>';
+  h+='<tr class="bot"><td class="ac"></td>'+cs.map((v,i)=>{const s=shownR(i);const extra=i===n-1?(s?'rest':''):'qc';return `<td${cl(i,H.bot,s?extra:'')}>${s?(i===n-1?`<span>${fNumH(R.res[i])}</span>`:fNumH(R.res[i])):''}</td>`;}).join('')+'</tr></table>';
+  return h;
+}
+
+/* ---------- Generadores de ejercicios ---------- */
+const CATS={
+  elem:{name:'Elementos de un polinomio',go:'t-elementos'},
+  suma:{name:'Suma y resta',go:'t-operaciones'},
+  mono:{name:'Monomio por polinomio',go:'t-operaciones'},
+  prod:{name:'Producto de polinomios',go:'t-operaciones'},
+  div:{name:'Algoritmo de la división',go:'t-division'},
+  ruf:{name:'Regla de Ruffini',go:'t-ruffini'}
+};
+const GO_NAMES={'t-elementos':'Elementos','t-operaciones':'Suma, resta y producto','t-division':'Algoritmo de la división','t-ruffini':'Regla de Ruffini'};
+const LEVELS={1:'Elementos',2:'Operaciones',3:'División',4:'Ruffini'};
+function rpoly(n,max,zeroProb){const c=pz(n+1);c[n]=rndNZ(max);for(let d=0;d<n;d++)c[d]=Math.random()<zeroProb?0:rndNZ(max);return c;}
+// líneas «agrupa los términos semejantes»
+function groupH(A,B){const n=Math.max(A.length,B.length);const li=[];
+  for(let d=n-1;d>=0;d--){const a=A[d]||0,b=B[d]||0;if(!a&&!b)continue;
+    if(a&&b){const s=a+b;li.push(`<li>Grado ${d}: <span class="pm">${termH(a,d,true)}${termH(b,d,false)} = ${s?termH(s,d,true):'0'}</span></li>`);}
+    else li.push(`<li>Grado ${d}: <span class="pm">${termH(a||b,d,true)}</span> no tiene pareja y se copia.</li>`);}
+  return '<ul class="clean">'+li.join('')+'</ul>';}
+
+function genElem(){for(;;){const P=genElem1();if(P)return P;}}
+function genElem1(){
+  const n=rnd(3,5),c=pz(n+1);c[n]=Math.random()<0.7?rnd(1,7):-rnd(1,7);
+  const complete=Math.random()<0.25;
+  const miss=complete?[]:shuffle(range(1,n-1)).slice(0,rnd(1,Math.min(2,n-2)));
+  for(let d=1;d<n;d++)if(!miss.includes(d))c[d]=rndNZ(9);
+  c[0]=(!complete&&Math.random()<0.2)?0:rndNZ(9);
+  if(nzDegs(c).length<3)return null;
+  const desc=nzDegs(c);let order=desc;const desorden=Math.random()<0.4;
+  if(desorden){do{order=shuffle(desc);}while(order[0]===n);}
+  const N=pick(['P','Q','A','B']);const nt=desc.length;const PO=polyH(c);
+  const missing=[];for(let d=n;d>=0;d--)if(!c[d])missing.push(d);
+  const coefs=c.slice().reverse();
+  const steps=[];
+  const mG=[];if(nt!==n)mG.push({v:nt,msg:'Has contado los términos. El grado es el mayor exponente de <span class="pm">x</span>.'});
+  if(desorden)mG.push({v:order[0],msg:'Ese es el exponente del primer término que aparece escrito, pero el polinomio está desordenado. Busca el mayor exponente.'});
+  mG.push({v:n+1,msg:'Te sobra uno. El grado es el mayor exponente, sin sumar nada; «grado + 1» es el número de coeficientes.'});
+  steps.push({type:'num',q:`¿Cuál es el grado de ${N}(x)?`,ans:n,mistakes:mG,why:'El grado es el mayor exponente de <span class="pm">x</span> que aparece en el polinomio.',sol:`El término con mayor exponente es ${monoH(c[n],n)}, así que el grado es ${n}.`});
+  const mT=[];if(n+1!==nt)mT.push({v:n+1,msg:'Has contado también los grados que faltan. Aquí cuenta solo los términos que aparecen escritos.'});if(n!==nt)mT.push({v:n,msg:'Ese es el grado. Ahora cuenta cuántos sumandos tiene el polinomio.'});
+  steps.push({type:'num',q:'¿Cuántos términos tiene?',ans:nt,mistakes:mT,why:'Cuenta los sumandos que aparecen escritos, cada uno con su signo.',sol:`Aparecen ${nt} términos escritos.`});
+  const mP=[];if(desorden)mP.push({c:mono(c[order[0]],order[0]),msg:'Ese es el primer término escrito, pero el polinomio está desordenado. El término principal es el de mayor grado.'});
+  mP.push({c:mono(-c[n],n),msg:'El signo forma parte del término: cópialo tal como aparece.'});
+  steps.push({type:'poly',mono:true,q:'Escribe el término principal (el de mayor grado), con su signo.',ans:mono(c[n],n),mistakes:mP,sol:`El término principal es ${monoH(c[n],n)}; su coeficiente, <span class="pm">${fNumH(c[n])}</span>, es el coeficiente principal.`});
+  const mI=[];
+  if(c[1]&&c[1]!==c[0])mI.push({v:c[1],msg:'Ese número acompaña a <span class="pm">x</span>. El término independiente es el que no lleva <span class="pm">x</span>.'});
+  if(c[0])mI.push({v:-c[0],msg:'El signo forma parte del término: fíjate en el signo que lleva delante.'});
+  if(desorden){const l=order[order.length-1];if(l!==0&&c[l]!==c[0])mI.push({v:c[l],msg:'Ese es el número del último término escrito, pero el polinomio está desordenado. Busca el término que no lleva x.'});}
+  steps.push({type:'num',q:'¿Cuál es el término independiente?',ans:c[0],mistakes:mI,why:'El término independiente es el único que no lleva <span class="pm">x</span>.',sol:c[0]?`El término sin <span class="pm">x</span> es <span class="pm">${fNumH(c[0])}</span>.`:'No hay ningún término sin <span class="pm">x</span>, así que el término independiente es 0.'});
+  const mC=[];if(missing.length)mC.push({v:desc.map(d=>c[d]),msg:`Te faltan los ceros de los grados que no aparecen. Un polinomio de grado ${n} tiene ${n+1} coeficientes.`});
+  mC.push({v:c.slice(),msg:'Los has escrito de menor a mayor grado. Se empieza por el coeficiente del término de mayor grado.'});
+  if(desorden&&!missing.length)mC.push({v:order.map(d=>c[d]),msg:'Has copiado los coeficientes en el orden en que están escritos. Primero ordena el polinomio de mayor a menor grado.'});
+  if(desorden&&missing.length)mC.push({v:order.map(d=>c[d]),msg:'Has copiado los números en el orden en que están escritos y sin ceros. Ordena el polinomio de mayor a menor grado y pon 0 en los grados que falten.'});
+  steps.push({type:'list',q:'Escribe todos los coeficientes, de mayor a menor grado, separados por comas. Pon 0 en los grados que falten.',ans:coefs,mistakes:mC,lenMsg:`Tienen que salir ${n+1} números: uno por cada grado, de ${n} a 0, con un 0 en los que falten.`,sol:`Ordenado: ${N}(x) = ${PO}. Coeficientes: ${listH(coefs)}. Son ${n+1}, uno más que el grado.`});
+  steps.push({type:'choice',q:`¿Es ${N}(x) un polinomio completo?`,opts:['Sí, es completo','No, no es completo'],ans:complete?0:1,
+    sol:complete?`Es completo: están todos los grados, desde <span class="pm">x<sup>${n}</sup></span> hasta el término independiente.${desorden?' Que esté desordenado no importa.':''}`:`No es completo: falta ${joinY(missing.map(termName))}, con coeficiente 0.`});
+  return {cat:'elem',text:`<p>Fíjate en este polinomio:</p><div class="formula">${N}(x) = ${polyH(c,order)}</div>`,steps,
+    hints:['Fíjate en los exponentes de <span class="pm">x</span>. El grado es el mayor de ellos y el término independiente es el que no lleva <span class="pm">x</span>.',
+      (desorden?`Empieza ordenándolo de mayor a menor grado: ${N}(x) = ${PO}.`:`Ya está ordenado: el primer término, ${monoH(c[n],n)}, es el de mayor grado.`)+(missing.length?` Mira qué grados faltan: ${joinY(missing.map(termName))}.`:' Comprueba si falta algún grado entre el mayor y el término independiente.'),
+      `<ul class="clean"><li>Ordenado: ${N}(x) = ${PO}</li><li>Grado: ${n}. Número de términos: ${nt}.</li><li>Término principal: ${monoH(c[n],n)}. Término independiente: <span class="pm">${fNumH(c[0])}</span>.</li><li>Coeficientes: ${listH(coefs)}</li><li>${complete?'Es completo.':'No es completo: falta '+joinY(missing.map(termName))+'.'}</li></ul>`]};
+}
+
+function genSuma(){
+  let P,Q,op,R;
+  do{P=rpoly(rnd(2,3),7,0.2);Q=rpoly(rnd(1,3),7,0.2);op=Math.random()<0.65?'-':'+';R=op==='-'?psub(P,Q):padd(P,Q);}
+  while(pdeg(R)<1||nzDegs(Q).length<2||nzDegs(P).length<2);
+  const expr=`(${polyH(P)}) ${op==='-'?'−':'+'} (${polyH(Q)})`;
+  const text=`<p>Calcula y reduce:</p><div class="formula">${expr}</div>`;
+  if(op==='-'){
+    const negQ=pneg(Q);const dq=pdeg(Q);const first=Q.slice();first[dq]=-Q[dq];
+    return {cat:'suma',text,steps:[
+      {type:'poly',q:'Quita el segundo paréntesis. Escribe cómo queda lo que había dentro, con los signos que lleva ahora.',ans:negQ,
+        mistakes:[{c:Q,msg:'Lo has copiado igual. El signo menos delante del paréntesis cambia el signo de <strong>todos</strong> sus términos.'},{c:first,msg:'Solo has cambiado el signo del primer término. El menos afecta a todos los términos del paréntesis.'}],
+        sol:`−(${polyH(Q)}) = ${polyH(negQ)}`},
+      {type:'poly',q:'Agrupa los términos semejantes y escribe el resultado reducido.',ans:R,
+        mistakes:[{c:padd(P,Q),msg:'Has sumado los dos polinomios sin cambiar los signos del segundo.'},{c:padd(P,first),msg:'Solo has cambiado el signo del primer término del segundo paréntesis.'}],
+        sol:`${polyH(P)}${polyH(negQ,undefined,true)} = ${polyH(R)}`}],
+      hints:['Restar es sumar el opuesto: el menos delante del paréntesis cambia el signo de todos los términos de dentro. Después se suman los términos del mismo grado.',
+        `Sin paréntesis queda: ${polyH(P)}${polyH(negQ,undefined,true)}`,
+        `Sin paréntesis: ${polyH(P)}${polyH(negQ,undefined,true)}. Agrupando por grados:${groupH(P,negQ)}Resultado: ${polyH(R)}`]};
+  }
+  return {cat:'suma',text,steps:[
+    {type:'poly',q:'Escribe el resultado reducido.',ans:R,mistakes:[{c:psub(P,Q),msg:'Has restado, y aquí hay que sumar. Con un + delante del paréntesis, los signos no cambian.'}],sol:`${polyH(P)}${polyH(Q,undefined,true)} = ${polyH(R)}`}],
+    hints:['Con un + delante del paréntesis, los términos se quedan con su signo. Suma los coeficientes de los términos del mismo grado.',
+      `Sin paréntesis queda: ${polyH(P)}${polyH(Q,undefined,true)}`,
+      `Agrupando por grados:${groupH(P,Q)}Resultado: ${polyH(R)}`]};
+}
+
+function genMono(){
+  let k,e,Q,R;
+  do{k=rndNZ(5);e=rnd(1,3);Q=rpoly(rnd(2,3),6,0.25);R=pmul(mono(k,e),Q);}while(nzDegs(Q).length<3||maxAbs(R)>60||Math.abs(k)===1&&e===1);
+  const ds=nzDegs(Q);const mistakes=[];
+  if(e>1){const Rm=pz(40);ds.forEach(d=>{Rm[d*e]+=k*Q[d];});mistakes.push({c:ptrim(Rm),msg:`Has multiplicado los exponentes. Al multiplicar potencias de <span class="pm">x</span> los exponentes se suman: <span class="pm">x<sup>${e}</sup> · x<sup>2</sup> = x<sup>${e+2}</sup></span>.`});}
+  {const Rm=pz(40);ds.forEach(d=>{Rm[d]+=k*Q[d];});mistakes.push({c:ptrim(Rm),msg:`Has multiplicado los coeficientes, pero las potencias de <span class="pm">x</span> no han cambiado. Cada exponente tiene que aumentar en ${e}.`});}
+  {const Rm=pz(40);ds.forEach(d=>{Rm[d+e]+=Q[d];});mistakes.push({c:ptrim(Rm),msg:`Has sumado bien los exponentes, pero te falta multiplicar los coeficientes por <span class="pm">${fNumH(k)}</span>.`});}
+  {const Rm=Q.slice();const n=pdeg(Q);Rm[n]=0;const t=padd(ptrim(Rm),mono(k*Q[n],n+e));mistakes.push({c:t,msg:'Solo has multiplicado el primer término. El monomio multiplica a todos los términos del paréntesis.'});}
+  const lines=ds.map(d=>`<li><span class="pm">${termH(k,e,true)} · ${parT(Q[d],d)} = ${termH(k*Q[d],d+e,true)}</span></li>`).join('');
+  return {cat:'mono',text:`<p>Calcula:</p><div class="formula">${monoH(k,e)} · (${polyH(Q)})</div>`,
+    steps:[{type:'poly',q:'Escribe el resultado.',ans:R,mistakes,sol:`${monoH(k,e)} · (${polyH(Q)}) = ${polyH(R)}`}],
+    hints:[`Multiplica ${monoH(k,e)} por cada término del paréntesis: los coeficientes se multiplican (con su signo) y los exponentes se suman.`,
+      `Primer término: <span class="pm">${termH(k,e,true)} · ${parT(Q[ds[0]],ds[0])} = ${termH(k*Q[ds[0]],ds[0]+e,true)}</span>. Sigue igual con los demás.`,
+      `<ul class="clean">${lines}</ul>Resultado: ${polyH(R)}`]};
+}
+
+function genProd(){
+  let a,b,Q,R;
+  do{a=pick([1,2,3,-1,-2]);b=rndNZ(6);Q=rpoly(2,5,0.2);R=pmul([b,a],Q);}while(maxAbs(R)>60||pdeg(R)!==3||nzDegs(Q).length<2);
+  const A=pmul(mono(a,1),Q),B=pmul([b],Q),Bn=pmul([-b],Q);
+  const Abad=ptrim(Q.map(v=>v*a));
+  return {cat:'prod',text:`<p>Calcula y reduce:</p><div class="formula">(${polyH([b,a])}) · (${polyH(Q)})</div>`,
+    steps:[
+      {type:'poly',q:`Multiplica ${monoH(a,1)} por cada término de (${polyH(Q)}).`,ans:A,mistakes:[{c:Abad,msg:'Has multiplicado los coeficientes, pero al multiplicar por x cada exponente sube uno: <span class="pm">x · x<sup>2</sup> = x<sup>3</sup></span>.'}],sol:`${monoH(a,1)} · (${polyH(Q)}) = ${polyH(A)}`},
+      {type:'poly',q:`Multiplica <span class="pm">${fNumH(b)}</span> por cada término de (${polyH(Q)}).`,ans:B,mistakes:[{c:Bn,msg:`Cuidado con el signo: el número que multiplica es <span class="pm">${fNumH(b)}</span>.`},{c:Q,msg:`Falta multiplicar por <span class="pm">${fNumH(b)}</span>.`}],sol:`<span class="pm">${fNumH(b)}</span> · (${polyH(Q)}) = ${polyH(B)}`},
+      {type:'poly',q:'Suma los dos resultados y reduce.',ans:R,mistakes:[{c:A,msg:'Solo has escrito el primer producto. Falta sumarle el segundo.'},{c:padd(A,Bn),msg:`El segundo producto tiene los signos cambiados: el término del binomio es <span class="pm">${fNumH(b)}</span>.`}],sol:`${polyH(A)}${polyH(B,undefined,true)} = ${polyH(R)}`}],
+    hints:['Multiplica cada término del binomio por cada término del trinomio. Después suma los términos del mismo grado.',
+      `${monoH(a,1)} · (${polyH(Q)}) = ${polyH(A)}`,
+      `<ul class="clean"><li>${monoH(a,1)} · (${polyH(Q)}) = ${polyH(A)}</li><li><span class="pm">${fNumH(b)}</span> · (${polyH(Q)}) = ${polyH(B)}</li></ul>Agrupando por grados:${groupH(A,B)}Resultado: ${polyH(R)}`]};
+}
+
+function genDiv(){
+  let d,C,R,D,dd,nD;
+  do{dd=pick([1,2,2,2]);nD=pick([3,4,4]);d=pz(dd+1);d[dd]=1;for(let i=0;i<dd;i++)d[i]=rnd(-5,5);if(!d[0])d[0]=rndNZ(4);
+    C=rpoly(nD-dd,4,0.15);R=Math.random()<0.2?[0]:rpoly(dd-1,9,0.2);if(pdeg(R)<0)R=[0];D=padd(pmul(d,C),R);}
+  while(maxAbs(D)>30||pdeg(D)!==nD||nzDegs(D).length<3||nzDegs(C).length<2);
+  const L=longDiv(D,d);const qk=pdeg(C);const s0=L.steps[0];
+  const missing=[];for(let i=nD;i>=0;i--)if(!D[i])missing.push(i);
+  return {cat:'div',text:`<p>Haz la división por el algoritmo de la división:</p><div class="formula">(${polyH(D)}) : (${polyH(d)})</div>`,
+    steps:[
+      {type:'poly',mono:true,q:'Divide el término principal del dividendo entre el del divisor. ¿Cuál es el primer término del cociente?',ans:mono(C[qk],qk),
+        mistakes:[{c:mono(C[qk],nD+dd),msg:`Al dividir potencias de x los exponentes se restan: <span class="pm">x<sup>${nD}</sup> : ${xpow(dd)} = ${xpow(nD-dd)||'1'}</span>.`},{c:mono(-C[qk],qk),msg:'Revisa el signo: divide también los signos de los términos principales.'}],
+        sol:`${monoH(D[nD],nD)} : ${monoH(1,dd)} = ${monoH(C[qk],qk)}`},
+      {type:'poly',q:'Sigue el algoritmo hasta el final. Escribe el cociente C(x).',ans:C,
+        check:g=>{const gd=g.length-1;return gd!==qk&&!(g.length===1&&g[0].n===0)?`El cociente tiene que ser de grado ${qk}: grado del dividendo (${nD}) menos grado del divisor (${dd}).`:null;},
+        sol:`C(x) = ${polyH(C)}`},
+      {type:'poly',q:'Escribe el resto R(x).',ans:R,
+        check:g=>{const gd=g.length-1;return gd>=dd&&!(g.length===1&&g[0].n===0)?`Ese resto aún se puede seguir dividiendo: el resto tiene que ser de grado menor que el divisor (${dd}).`:null;},
+        sol:`R(x) = ${polyH(R)}${pdeg(R)<0?': la división es exacta':''}. Comprueba: d(x) · C(x) + R(x) = ${polyH(D)}.`}],
+    hints:[`Ordena el dividendo y deja hueco para ${missing.length?joinY(missing.map(termName)):'cada grado que falte'}. Divide los términos principales, multiplica el resultado por todo el divisor, cámbiale el signo y súmalo al dividendo. Repite hasta que lo que queda tenga grado menor que ${dd}.`,
+      `Primera vuelta: <span class="pm">${termH(D[nD],nD,true)} : ${xpow(dd)} = ${termH(s0.q,s0.k,true)}</span>. Multiplica ${monoH(s0.q,s0.k)} por el divisor, cambia el signo y suma:<div class="tscroll">${ldivH(D,d,1)}</div>`,
+      `<div class="tscroll">${ldivH(D,d)}</div><p>C(x) = ${polyH(C)} y R(x) = ${polyH(R)}.</p>`]};
+}
+
+function genRuf(){
+  let n,c,a,res,cs;
+  do{n=rnd(3,5);c=pz(n+1);c[n]=Math.random()<0.75?rnd(1,4):-rnd(1,3);for(let d=0;d<n;d++)c[d]=Math.random()<0.3?0:rnd(-6,6);
+    a=pick([-3,-2,-1,1,2,3]);cs=c.slice().reverse();res=ruffI(cs,a);}
+  while(maxAbs(res)>150||maxAbs(cs.slice(1).map((v,i)=>a*res[i]))>150||nzDegs(c).length<3||(n>=4&&Math.abs(a)===3&&maxAbs(res)>90));
+  const dv=a>0?`x − ${a}`:`x + ${-a}`;const r=res[n];const C=res.slice(0,n).reverse();
+  const hasZero=cs.some(v=>v===0);const compact=cs.filter(v=>v!==0);
+  const mRow=[{v:ruffI(cs,-a),msg:`Has usado <span class="pm">${fNumH(-a)}</span> a la izquierda. Para ${dv}, a = ${fNumH(a)}.`}];
+  {const sub=[cs[0]];for(let i=1;i<cs.length;i++)sub.push(cs[i]-a*sub[i-1]);mRow.push({v:sub,msg:'Has restado. En Ruffini se multiplica por a y se <strong>suma</strong>.'});}
+  if(hasZero)mRow.push({v:ruffI(compact,a),msg:'Te has saltado los ceros de los grados que faltan. Tienen que estar en la fila de arriba.'});
+  mRow.push({v:res.slice(0,n),msg:'Falta el último número, el del resto.'});
+  const mC=[{c:res.slice().reverse(),msg:'Has incluido el resto como si fuera un coeficiente. El último número de la fila es el resto, no forma parte del cociente.'},
+    {c:[0].concat(C),msg:`El cociente tiene un grado menos que el dividendo: empieza por <span class="pm">${xpow(n-1)}</span>.`}];
+  return {cat:'ruf',text:`<p>Divide por la regla de Ruffini:</p><div class="formula">(${polyH(c)}) : (<span class="pm">${dv}</span>)</div>`,
+    steps:[
+      {type:'num',q:`¿Qué número escribes a la izquierda de la tabla? Es la <span class="pm">a</span> de <span class="pm">x − a</span>.`,ans:a,
+        mistakes:[{v:-a,msg:a<0?`Cuidado con el signo: <span class="pm">${dv} = x − (${fNumH(a)})</span>, así que a = ${fNumH(a)}.`:`Cuidado con el signo: el divisor es <span class="pm">x − ${a}</span>, así que a = ${a}.`}],
+        sol:a<0?`<span class="pm">${dv} = x − (${fNumH(a)})</span>, así que a = ${fNumH(a)}.`:`El divisor ya es <span class="pm">x − ${a}</span>: a = ${a}.`},
+      {type:'list',q:'Escribe los coeficientes del dividendo, ordenados y con 0 en los grados que falten.',ans:cs,
+        mistakes:hasZero?[{v:compact,msg:`Te faltan los ceros. Un polinomio de grado ${n} tiene ${n+1} coeficientes.`}]:[],lenMsg:`Tienen que salir ${n+1} números: grado ${n}, más uno.`,
+        sol:`Coeficientes: ${listH(cs)}${hasZero?' (con los ceros de los grados que faltan)':''}.`},
+      {type:'list',q:'Completa la tabla y escribe todos los números de la fila de abajo. El último es el resto.',ans:res,mistakes:mRow,lenMsg:`La fila de abajo tiene tantos números como la de arriba: ${n+1}.`,
+        sol:`<div class="tscroll">${rufH(cs,a)}</div>`},
+      {type:'poly',q:'Escribe el cociente C(x).',ans:C,mistakes:mC,sol:`C(x) = ${polyH(C)}, de grado ${n-1}.`},
+      {type:'num',q:'¿Cuál es el resto?',ans:r,mistakes:[],sol:`R = ${fNumH(r)}.`}],
+    hints:['Busca a en el divisor (cuidado con el signo). Arriba van los coeficientes del dividendo, con 0 en los grados que falten. Baja el primero; después multiplica por a, colócalo debajo del siguiente y suma.',
+      `a = ${fNumH(a)}. Así empieza la tabla:<div class="tscroll">${rufH(cs,a,3)}</div>`,
+      `<div class="tscroll">${rufH(cs,a)}</div><p>C(x) = ${polyH(C)} y R = ${fNumH(r)}.</p>`]};
+}
+
+const POOLS={
+  1:[['elem',genElem]],
+  2:[['suma',genSuma],['mono',genMono],['prod',genProd]],
+  3:[['div',genDiv]],
+  4:[['ruf',genRuf]]
+};
+// END-LOGIC
+</script>
+
+<script>
+/* ================= INTERFAZ ================= */
+const INDEX_URL='./'; // enlace al índice "Apuntes de Jaime"
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const STORE='jaime-polinomios-v1';
+function load(){try{const s=localStorage.getItem(STORE);return s?JSON.parse(s):{sessions:[],cats:{}};}catch(e){return {sessions:[],cats:{}};}}
+function save(d){try{localStorage.setItem(STORE,JSON.stringify(d));}catch(e){}}
+
+if(INDEX_URL){$('#indexLink').href=INDEX_URL;$('#crumb').hidden=false;}
+
+/* Pestañas */
+function showTab(id){
+  for(const t of $$('.tab')){const on=t.getAttribute('aria-controls')===id;t.setAttribute('aria-selected',on);}
+  for(const p of $$('main>.panel'))p.hidden=p.id!==id;
+  try{sessionStorage.setItem('jaime-poli-tab',id);}catch(e){}
+}
+for(const t of $$('.tab'))t.addEventListener('click',()=>showTab(t.getAttribute('aria-controls')));
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){showTab('aprende');const el=document.getElementById(g.dataset.go);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  const tb=e.target.closest('[data-tab]');if(tb){showTab(tb.dataset.tab);window.scrollTo({top:0});}
+});
+try{const t=sessionStorage.getItem('jaime-poli-tab');if(t&&document.getElementById(t))showTab(t);}catch(e){}
+
+/* Ejemplo de clase con sus elementos */
+const EX=[3,-1,2,0,-1,4];
+$('#exElemPoly').innerHTML='P(x) = '+polyH(EX);
+$('#exElemLabels').innerHTML=[
+  ['Grado','5'],['Número de términos','5'],['Término principal',monoH(4,5)],['Término independiente','3'],
+  ['Coeficientes',listH([4,-1,0,2,-1,3])+' <span class="small">(6 = grado + 1)</span>'],['Características','Reducido, ordenado y no completo: falta el término en <span class="pm">x<sup>3</sup></span>.']
+].map(([k,v],i)=>`<div class="lbl${i>=4?' wide':''}"><b>${k}</b><span class="v">${v}</span></div>`).join('');
+
+/* Ejemplos resueltos paso a paso */
+const WD=[5,-1,0,3,2],Wd=[-2,1,1];
+['#wd0','#wd1','#wd2','#wd3'].forEach((id,i)=>{$(id).innerHTML=ldivH(WD,Wd,i);});
+const WR=[2,0,-5,3,-4];
+$('#wr0').innerHTML=rufH(WR,-2,0);$('#wr1').innerHTML=rufH(WR,-2,3);$('#wr2').innerHTML=rufH(WR,-2);
+for(const w of $$('[data-worked]')){
+  const items=Array.from(w.querySelectorAll('ol>li'));items.forEach((li,i)=>{if(i>0)li.hidden=true;});
+  const nx=w.querySelector('[data-next]'),al=w.querySelector('[data-all]');
+  const upd=()=>{const left=items.filter(li=>li.hidden).length;nx.disabled=left===0;al.disabled=left===0;nx.textContent=left===0?'Ejemplo completo':'Siguiente paso';};
+  nx.addEventListener('click',()=>{const h=items.find(li=>li.hidden);if(h)h.hidden=false;upd();});
+  al.addEventListener('click',()=>{items.forEach(li=>li.hidden=false);upd();});upd();
+}
+
+/* ================= CONSTRUCTOR DE POLINOMIOS ================= */
+let bc=EX.slice();
+function renderBuilder(){
+  $('#builder').innerHTML=[5,4,3,2,1,0].map(d=>`<div class="cbox"><span class="cl">${d===0?'Indep.':'x'+(d>1?'<sup>'+d+'</sup>':'')}</span><div class="stepper"><button type="button" data-bd="${d}" data-bs="-1" aria-label="Restar 1 al coeficiente de grado ${d}">−</button><output aria-live="polite">${fNumH(bc[d])}</output><button type="button" data-bd="${d}" data-bs="1" aria-label="Sumar 1 al coeficiente de grado ${d}">+</button></div></div>`).join('');
+  const deg=pdeg(bc);$('#bPoly').innerHTML='P(x) = '+polyH(bc);
+  if(deg<0){$('#bOut').innerHTML='<div class="lbl wide"><b>Polinomio nulo</b><span class="v">Todos los coeficientes son 0. No tiene grado.</span></div>';return;}
+  const cs=bc.slice(0,deg+1).reverse();const missing=[];for(let d=deg;d>=0;d--)if(!bc[d])missing.push(d);
+  const items=[['Grado',String(deg)],['Número de términos',String(nzDegs(bc).length)],['Término principal',monoH(bc[deg],deg)],['Término independiente',`<span class="pm">${fNumH(bc[0])}</span>`],
+    ['Coeficientes',listH(cs)+` <span class="small">(${deg+1} = ${deg} + 1)</span>`],
+    ['¿Completo?',missing.length?`No: falta ${joinY(missing.map(termName))}.`:'Sí: están todos los grados, de '+deg+' a 0.']];
+  $('#bOut').innerHTML=items.map(([k,v],i)=>`<div class="lbl${i>=4?' wide':''}"><b>${k}</b><span class="v">${v}</span></div>`).join('');
+}
+$('#builder').addEventListener('click',e=>{const b=e.target.closest('[data-bd]');if(!b)return;const d=+b.dataset.bd;bc[d]=Math.max(-9,Math.min(9,bc[d]+(+b.dataset.bs)));renderBuilder();const nb=$(`[data-bd="${d}"][data-bs="${b.dataset.bs}"]`);if(nb)nb.focus();});
+$('#bRandom').addEventListener('click',()=>{const n=rnd(2,5);bc=pz(6);bc[n]=rndNZ(6);for(let d=0;d<n;d++)bc[d]=Math.random()<0.3?0:rndNZ(9);renderBuilder();});
+$('#bClass').addEventListener('click',()=>{bc=EX.slice();renderBuilder();});
+$('#bZero').addEventListener('click',()=>{bc=pz(6);renderBuilder();});
+renderBuilder();
+
+/* ================= RUFFINI PASO A PASO ================= */
+const lab={cs:null,a:null,k:0};
+function labPrep(){
+  const err=$('#rErr');err.className='fb';err.innerHTML='';
+  const P=parsePoly($('#rDivd').value),Dv=parsePoly($('#rDivs').value);
+  const bad=m=>{err.className='fb info';err.innerHTML=`<span>${m}</span>`;$('#rBox').hidden=true;};
+  if(!P||P.err)return bad('No entiendo el dividendo. Escríbelo así: x^5 + 2x^4 − x^3 + x');
+  if(P.c.length<2)return bad('El dividendo tiene que tener al menos un término con x.');
+  if(P.c.length>9)return bad('Para verlo bien en pantalla, usa un dividendo de grado 8 como mucho.');
+  if(!Dv||Dv.err||Dv.c.length!==2||Dv.c[1].n!==1||Dv.c[1].d!==1)return bad('Ruffini solo sirve para dividir entre binomios del tipo x − a, con la x sin número delante. Por ejemplo: x − 3 o x + 1.');
+  lab.cs=P.c.slice().reverse();lab.a=F(-Dv.c[0].n,Dv.c[0].d);lab.k=0;$('#rBox').hidden=false;labDraw();
+}
+function labDraw(){
+  const {cs,a,k}=lab;const n=cs.length,total=2*n-1;const R=ruffini(cs,a);
+  $('#rTable').innerHTML=rufH(cs,a,k,true);
+  let m;
+  if(k===0){const deg=n-1;const zeros=cs.some(v=>v.n===0);
+    m=`a = ${fNumH(a)}, porque el divisor es <span class="pm">x − ${par(a)}</span>. Arriba están los ${n} coeficientes del dividendo (grado ${deg}, más uno)${zeros?', con 0 en los grados que faltan':''}.`;}
+  else if(k===1)m=`Bajamos el primer coeficiente, ${fNumH(cs[0])}, tal cual.`;
+  else if(k%2===0){const i=k/2;m=`Multiplicamos <span class="pm">${par(a)} · ${par(R.res[i-1])} = ${fNumH(R.prods[i])}</span> y lo escribimos debajo del siguiente coeficiente.`;}
+  else{const i=(k-1)/2;m=`Sumamos <span class="pm">${fNumH(cs[i])} + ${par(R.prods[i])} = ${fNumH(R.res[i])}</span>.${i===n-1?' Este último número es el resto.':''}`;}
+  if(k===total){const C=R.res.slice(0,n-1).reverse();m+=`<br><strong>Resultado:</strong> C(x) = ${polyH(C)} y R = ${fNumH(R.res[n-1])}.`;}
+  $('#rMsg').innerHTML=m;
+  $('#rBack').disabled=k===0;$('#rNext').disabled=k===total;$('#rAll').disabled=k===total;
+}
+$('#rPrep').addEventListener('click',labPrep);
+for(const id of ['#rDivd','#rDivs'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')labPrep();});
+$('#rNext').addEventListener('click',()=>{lab.k++;labDraw();});
+$('#rBack').addEventListener('click',()=>{lab.k=Math.max(0,lab.k-1);labDraw();});
+$('#rAll').addEventListener('click',()=>{lab.k=2*lab.cs.length-1;labDraw();});
+labPrep();
+
+/* ================= PRÁCTICA ================= */
+let S=null;
+function makeProblem(level){
+  const pool=POOLS[level];let opts=pool.filter(g=>g[0]!==(S&&S.lastGen));if(!opts.length)opts=pool;
+  const g=pick(opts);S.lastGen=g[0];const P=g[1]();P.level=level;return P;
+}
+function startSession(mode){
+  const plan=mode==='completa'?[1,1,2,2,3,3,4,4]:new Array(mode==='3'?4:5).fill(+mode);
+  S={mode,plan,i:0,results:[],lastGen:null};
+  $('#pHome').hidden=true;$('#pSum').hidden=true;$('#pRun').hidden=false;newProblem();
+}
+function newProblem(){
+  const P=makeProblem(S.plan[S.i]);
+  S.cur={P,k:0,st:P.steps.map(()=>({status:'pending',fb:'',fbc:'',tries:0,draft:''})),hints:0,wrong:0,revealed:false,done:false};
+  renderRun();window.scrollTo({top:$('#pRun').offsetTop-12});
+}
+const KEYS={poly:[['x','x'],['²','²'],['³','³'],['⁴','⁴'],['^','^'],['-','−']],list:[['-','−'],[', ',',']],num:[['-','−']]};
+const PH={poly:'Ej.: 3x^2 − 5x + 1',list:'Ej.: 4, −1, 0, 2',num:'Un número'};
+function renderRun(){
+  const c=S.cur,P=c.P;
+  let h=`<div class="prob-head"><span>Ejercicio ${S.i+1} de ${S.plan.length}</span><span>Nivel ${P.level} · ${LEVELS[P.level]}</span></div>
+  <div class="bar" aria-hidden="true"><div style="width:${(S.i/S.plan.length*100).toFixed(0)}%"></div></div>
+  <p class="cat-name">${CATS[P.cat].name}</p><div class="prob-text">${P.text}</div><ol class="steps">`;
+  P.steps.forEach((s,idx)=>{const t=c.st[idx];
+    if(idx<c.k||t.status!=='pending'){h+=`<li class="done"><div class="q">${s.q}</div><div class="fb ${t.fbc}">${t.fb}</div></li>`;}
+    else if(idx===c.k&&!c.done){
+      if(s.type==='choice')h+=`<li><div class="q">${s.q}</div><div class="choice-row">${s.opts.map((o,i)=>`<button class="btn" type="button" data-choice="${i}">${o}</button>`).join('')}</div><div class="fb ${t.fbc}" aria-live="polite">${t.fb}</div></li>`;
+      else h+=`<li><div class="q">${s.q}</div><div class="ans-row">
+      <input id="ans" class="ans${s.type!=='num'?' wide':''}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Tu respuesta" placeholder="${PH[s.type]}" value="${t.draft.replace(/"/g,'&quot;')}">
+      ${KEYS[s.type].map(([ins,lbl])=>`<button class="key" type="button" data-key="${ins}" aria-label="Escribir ${lbl}">${lbl}</button>`).join('')}
+      <button class="btn primary" id="checkBtn" type="button">Comprobar</button></div>
+      <div class="fb ${t.fbc}" aria-live="polite">${t.fb}</div></li>`;}
+    else h+=`<li class="locked"><div class="q">${s.q}</div></li>`;
+  });
+  h+='</ol>';
+  if(!c.done){const lbl=c.hints===0?'Pedir una pista':c.hints===1?'Otra pista: el primer paso':'Ver la solución completa';
+    h+=`<div class="row"><button class="btn hint" id="hintBtn" type="button">${lbl}</button><span class="small">${c.hints}/3 pistas usadas</span></div>`;}
+  if(c.hints){h+='<div class="hints">';for(let i=0;i<Math.min(c.hints,3);i++)h+=`<div class="hintbox"><span class="tag">${i===0?'Pista':i===1?'Primer paso':'Solución completa'}</span><div>${P.hints[i]}</div></div>`;h+='</div>';}
+  if(c.done){const r=resultOf(c);const last=S.i+1>=S.plan.length;
+    h+=`<div class="endbox"><p class="result r-${r}">${r==='primera'?'Resuelto a la primera.':r==='ayuda'?'Resuelto con ayuda.':'Este no ha salido. Revisa la solución con calma.'}</p>
+    ${c.hints<3?`<details><summary>Ver la solución completa</summary><div class="hintbox" style="margin-top:8px">${P.hints[2]}</div></details>`:''}
+    <div class="row"><button class="btn primary" id="nextBtn" type="button">${last?'Ver el resumen':'Siguiente ejercicio'}</button><button class="btn ghost" id="quitBtn" type="button">Salir</button></div></div>`;}
+  else h+=`<div class="row"><button class="btn ghost" id="quitBtn" type="button">Salir de la sesión</button></div>`;
+  $('#pRun').innerHTML=h;
+  const inp=$('#ans');
+  if(inp){inp.addEventListener('input',()=>{c.st[c.k].draft=inp.value;});inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doCheck();}});}
+  for(const k of $$('[data-key]'))k.addEventListener('click',()=>{const i=$('#ans');const p=i.selectionStart??i.value.length;const ins=k.dataset.key;i.value=i.value.slice(0,p)+ins+i.value.slice(i.selectionEnd??p);c.st[c.k].draft=i.value;i.focus();i.setSelectionRange(p+ins.length,p+ins.length);});
+  for(const b of $$('[data-choice]'))b.addEventListener('click',()=>doChoice(+b.dataset.choice));
+  const cb=$('#checkBtn');if(cb)cb.addEventListener('click',doCheck);
+  const hb=$('#hintBtn');if(hb)hb.addEventListener('click',doHint);
+  const rv=$('[data-reveal]');if(rv)rv.addEventListener('click',()=>revealStep());
+  const nb=$('#nextBtn');if(nb){nb.addEventListener('click',nextProblem);}
+  $('#quitBtn').addEventListener('click',()=>{if(S.results.length)showSummary();else goHome();});
+}
+function resultOf(c){if(c.revealed||c.hints>=3)return 'no';if(c.wrong>0||c.hints>0)return 'ayuda';return 'primera';}
+function doChoice(i){
+  const c=S.cur,s=c.P.steps[c.k],t=c.st[c.k];
+  if(i===s.ans){t.status='ok';t.fbc='ok';t.fb=`<span><span class="tag">Correcto.</span> ${s.sol}</span>`;}
+  else{c.wrong++;t.status='wrong';t.fbc='bad';t.fb=`<span><span class="tag">No es correcto.</span> Has elegido «${s.opts[i]}». ${s.sol}</span>`;}
+  advance();
+}
+function doCheck(){
+  const c=S.cur,P=c.P,s=P.steps[c.k],t=c.st[c.k];const raw=$('#ans').value;t.draft=raw;
+  const r=checkStep(s,raw);
+  if(r.status==='empty'||r.status==='format'){t.fbc='info';t.fb=`<span>${r.msg}</span>`;renderRun();$('#ans').focus();return;}
+  if(r.status==='ok'){t.status='ok';t.fbc='ok';t.fb=`<span><span class="tag">Correcto.</span> Tu respuesta: <span class="given">${givenH(s,r.p)}</span>.</span><span>${s.sol}</span>`;advance();return;}
+  t.tries++;c.wrong++;
+  const pre=`<span><span class="tag">No es correcto.</span> Tu respuesta: <span class="given">${givenH(s,r.p)}</span>. ${r.msg}</span>`;
+  if(t.tries>=2){revealStep(pre);return;}
+  t.fbc='bad';t.fb=pre+`<span>Inténtalo otra vez o pide una pista.</span><div class="row"><button class="btn ghost" type="button" data-reveal>Ver la respuesta correcta</button></div>`;
+  renderRun();const i=$('#ans');if(i){i.focus();i.select();}
+}
+function revealStep(prefix){
+  const c=S.cur,s=c.P.steps[c.k],t=c.st[c.k];c.revealed=true;t.status='revealed';t.fbc='bad';
+  t.fb=`${prefix||''}<span><strong>La respuesta correcta es ${ansH(s)}.</strong></span><span>${s.sol}</span>`;advance();
+}
+function advance(){const c=S.cur;c.k++;if(c.k>=c.P.steps.length)c.done=true;renderRun();if(c.done){const nb=$('#nextBtn');if(nb)nb.focus();}else{const i=$('#ans');if(i)i.focus({preventScroll:true});}}
+function doHint(){const c=S.cur;c.hints++;if(c.hints>=3){c.done=true;for(let i=c.k;i<c.P.steps.length;i++){const s=c.P.steps[i];c.st[i].status='revealed';c.st[i].fbc='info';c.st[i].fb=`<span>Respuesta: <strong>${ansH(s)}</strong>.</span><span>${s.sol}</span>`;}}renderRun();}
+function nextProblem(){S.results.push({cat:S.cur.P.cat,level:S.cur.P.level,r:resultOf(S.cur)});S.i++;if(S.i>=S.plan.length)showSummary();else newProblem();}
+function goHome(){S=null;$('#pRun').hidden=true;$('#pSum').hidden=true;$('#pHome').hidden=false;renderHistory();}
+function showSummary(){
+  const res=S.results;const tot={primera:0,ayuda:0,no:0};const byCat={};
+  for(const x of res){tot[x.r]++;(byCat[x.cat]=byCat[x.cat]||{n:0,primera:0,ayuda:0,no:0});byCat[x.cat].n++;byCat[x.cat][x.r]++;}
+  const d=load();d.sessions.unshift({date:new Date().toISOString(),mode:S.mode,n:res.length,...tot});d.sessions=d.sessions.slice(0,20);
+  for(const k in byCat){const a=d.cats[k]||{n:0,primera:0,ayuda:0,no:0};for(const f of ['n','primera','ayuda','no'])a[f]+=byCat[k][f];d.cats[k]=a;}save(d);
+  const weak=Object.keys(byCat).filter(k=>byCat[k].no>0||byCat[k].ayuda>0);
+  let h=`<div class="section"><h2>Resumen de la sesión</h2><p>Has hecho ${res.length} ejercicio${res.length>1?'s':''}.</p></div>
+  <div class="stats"><div class="stat s-ok"><b>${tot.primera}</b>a la primera</div><div class="stat s-h"><b>${tot.ayuda}</b>con ayuda</div><div class="stat s-no"><b>${tot.no}</b>sin resolver</div></div>
+  <div class="card"><h3>Por apartados</h3><div class="tscroll"><table class="res"><tr><th>Apartado</th><th class="n">A la primera</th><th class="n">Con ayuda</th><th class="n">Sin resolver</th></tr>
+  ${Object.keys(byCat).map(k=>`<tr><td>${CATS[k].name}</td><td class="n">${byCat[k].primera}</td><td class="n">${byCat[k].ayuda}</td><td class="n">${byCat[k].no}</td></tr>`).join('')}</table></div></div>
+  <div class="card"><h3>${weak.length?'Qué te conviene repasar':'Todo a la primera'}</h3>${weak.length?`<p>Vuelve a leer estos apartados y su ejemplo resuelto antes de la próxima sesión:</p><div class="chips">${[...new Set(weak.map(k=>CATS[k].go))].map(go=>`<button class="chip" data-go="${go}">${GO_NAMES[go]}</button>`).join('')}</div>`:'<p>Buen trabajo. Prueba el nivel 4 (Ruffini) o una sesión completa nueva: los ejercicios cambian cada vez.</p>'}</div>
+  <div class="row"><button class="btn primary" id="againBtn" type="button">Otra sesión igual</button><button class="btn ghost" id="homeBtn" type="button">Elegir otra práctica</button></div>`;
+  const mode=S.mode;$('#pRun').hidden=true;$('#pSum').innerHTML=h;$('#pSum').hidden=false;window.scrollTo({top:$('#pSum').offsetTop-12});
+  $('#againBtn').addEventListener('click',()=>startSession(mode));$('#homeBtn').addEventListener('click',goHome);
+}
+function renderHistory(){
+  const d=load();const el=$('#history');
+  if(!d.sessions.length){el.innerHTML='<h3>Tu progreso</h3><p class="small">Aquí verás tus últimas sesiones y los apartados que más te cuestan. Se guarda solo en este dispositivo.</p>';return;}
+  const nm=m=>m==='completa'?'Sesión completa':`Nivel ${m}`;
+  const rows=d.sessions.slice(0,5).map(s=>{const dt=new Date(s.date);return `<tr><td>${dt.toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</td><td>${nm(s.mode)}</td><td class="n">${s.primera} / ${s.n}</td></tr>`;}).join('');
+  const cats=Object.keys(d.cats).filter(k=>CATS[k]).map(k=>({k,...d.cats[k],rate:d.cats[k].primera/d.cats[k].n})).sort((a,b)=>a.rate-b.rate);
+  const weak=cats.filter(c=>c.rate<0.7).slice(0,3);
+  el.innerHTML=`<h3>Tu progreso</h3><div class="tscroll"><table class="res"><tr><th>Día</th><th>Práctica</th><th class="n">A la primera</th></tr>${rows}</table></div>
+  ${weak.length?`<p>Lo que más te cuesta: ${weak.map(c=>`<strong>${CATS[c.k].name}</strong> (${c.primera} de ${c.n} a la primera)`).join(', ')}.</p>`:'<p>Vas bien en todos los apartados que has practicado.</p>'}
+  <p class="small">Se guarda solo en este dispositivo.</p>`;
+}
+for(const b of $$('[data-mode]'))b.addEventListener('click',()=>startSession(b.dataset.mode));
+renderHistory();
+</script>
+
+</html>

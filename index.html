@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apuntes de Jaime</title>
+<style>
+/* Layout: una columna de 880px; filtro por asignatura arriba; cada asignatura es una lista de temas con su estado. Mismo sistema visual que los recursos. */
+:root{
+  --bg:#F1F4F9; --surface:#FFFFFF; --surface-2:#E8EDF5; --ink:#141B26; --muted:#4F5B6E; --line:#CFD7E3;
+  --accent:#2350C4; --accent-ink:#FFFFFF; --accent-soft:#E1E9FB;
+  --mat:#2350C4; --mat-soft:#E1E9FB; --fyq:#0D7A75; --fyq-soft:#DBF1EF; --len:#8A3772; --len-soft:#F5E2EF;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F131A; --surface:#181F2A; --surface-2:#212A37; --ink:#E7ECF3; --muted:#A4AEBE; --line:#2E3847;
+  --accent:#8EAEFF; --accent-ink:#0F131A; --accent-soft:#1E2A45;
+  --mat:#8EAEFF; --mat-soft:#1E2A45; --fyq:#5BD0C9; --fyq-soft:#123230; --len:#E79BD0; --len-soft:#38192E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F131A; --surface:#181F2A; --surface-2:#212A37; --ink:#E7ECF3; --muted:#A4AEBE; --line:#2E3847;
+  --accent:#8EAEFF; --accent-ink:#0F131A; --accent-soft:#1E2A45;
+  --mat:#8EAEFF; --mat-soft:#1E2A45; --fyq:#5BD0C9; --fyq-soft:#123230; --len:#E79BD0; --len-soft:#38192E; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.55;margin:0}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px;display:flex;flex-direction:column;gap:24px}
+h1,h2{line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:1.9rem;font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.3rem;font-weight:750}
+p{margin:0}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.top{display:flex;flex-direction:column;gap:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{appearance:none;font:inherit;font-size:.95rem;font-weight:700;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.subject{display:flex;flex-direction:column;gap:10px}
+.subject-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:3px solid var(--c);padding-bottom:6px}
+.subject-head h2{color:var(--c)}
+.subject-head span{font-size:.9rem;color:var(--muted)}
+.mat{--c:var(--mat);--cs:var(--mat-soft)} .fyq{--c:var(--fyq);--cs:var(--fyq-soft)} .len{--c:var(--len);--cs:var(--len-soft)}
+ul.topics{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.topic{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;min-height:56px;border:1px solid var(--line);background:var(--surface)}
+.topic.soon{background:transparent;border-style:dashed}
+.topic .name{min-width:0;display:flex;flex-direction:column}
+.topic .name small{color:var(--muted);font-size:.88rem}
+.topic.soon .name{color:var(--muted)}
+.open{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:10px;background:var(--c);color:var(--bg);font-weight:800;text-decoration:none;white-space:nowrap}
+.open:hover{filter:brightness(1.08)}
+.badge{font-size:.82rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.topic.ready{border-left:6px solid var(--c)}
+.note{font-size:.9rem;color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">4º ESO · Castilla-La Mancha</p>
+    <h1>Apuntes de Jaime</h1>
+    <p>Elige asignatura y tema. Los recursos abiertos tienen teoría corta, ejemplos resueltos y ejercicios que cambian cada vez.</p>
+  </header>
+  <div class="chips" id="filter" role="group" aria-label="Filtrar por asignatura"></div>
+  <main id="list" class="wrap" style="padding:0"></main>
+  <p class="note">Los temas que aparecen como «Próximamente» siguen el temario habitual de 4º ESO y pueden cambiar de orden según el libro.</p>
+</div>
+
+<script>
+/* Para añadir un recurso nuevo: busca su tema en esta lista y pon su enlace en "url" (y si quieres, una nota corta en "nota").
+   Si el tema no está, añade una línea { tema:'…', url:'' } en la asignatura que toque. */
+const ASIGNATURAS=[
+  {id:'mat',nombre:'Matemáticas',libro:'Matemáticas B · SM',temas:[
+    {tema:'Números reales',url:'numeros-reales.html',nota:'Intervalos, entornos, radicales y logaritmos'},
+    {tema:'Probabilidad',url:'probabilidad.html',nota:'Combinatoria, Laplace, árboles y condicionada'},
+    {tema:'Polinomios y fracciones algebraicas',url:'polinomios.html',nota:'Elementos, operaciones, división y Ruffini'},{tema:'Ecuaciones e inecuaciones'},{tema:'Sistemas de ecuaciones'},
+    {tema:'Semejanza y trigonometría'},{tema:'Geometría analítica'},{tema:'Funciones'},{tema:'Estadística'}
+  ]},
+  {id:'fyq',nombre:'Física y Química',libro:'Edelvives',temas:[
+    {tema:'Formulación inorgánica'},{tema:'El átomo y el sistema periódico'},{tema:'Enlace químico'},
+    {tema:'Reacciones químicas y cálculos con moles'},{tema:'Química del carbono'},{tema:'Cinemática: el movimiento',url:'cinematica.html',nota:'MRU, MRUA, caída libre, MCU y retos'},
+    {tema:'Fuerzas y leyes de Newton'},{tema:'Gravitación'},{tema:'Presión y fluidos'},{tema:'Energía, trabajo y calor'}
+  ]},
+  {id:'len',nombre:'Lengua Castellana y Literatura',libro:'Revuela · SM',temas:[
+    {tema:'Ortografía y acentuación'},{tema:'Morfología'},{tema:'Sintaxis de la oración simple'},{tema:'Oración compuesta'},
+    {tema:'Tipos de texto'},{tema:'Figuras literarias'},{tema:'Romanticismo'},{tema:'Realismo y Naturalismo'},
+    {tema:'Modernismo y Generación del 98'},{tema:'Novecentismo, vanguardias y Generación del 27'},{tema:'Literatura desde 1939'}
+  ]}
+];
+
+const $=s=>document.querySelector(s);
+let filtro='todas';
+try{filtro=localStorage.getItem('jaime-indice-filtro')||'todas';}catch(e){}
+function render(){
+  const opts=[{id:'todas',nombre:'Todas'}].concat(ASIGNATURAS);
+  $('#filter').innerHTML=opts.map(o=>`<button class="chip" data-f="${o.id}" aria-pressed="${o.id===filtro}">${o.nombre}</button>`).join('');
+  $('#list').innerHTML=ASIGNATURAS.filter(a=>filtro==='todas'||a.id===filtro).map(a=>{
+    const ready=a.temas.filter(t=>t.url).length;
+    const items=a.temas.slice().sort((x,y)=>(y.url?1:0)-(x.url?1:0)).map(t=>t.url
+      ?`<li class="topic ready"><span class="name"><strong>${t.tema}</strong>${t.nota?`<small>${t.nota}</small>`:''}</span><a class="open" href="${t.url}">Abrir</a></li>`
+      :`<li class="topic soon"><span class="name">${t.tema}</span><span class="badge">Próximamente</span></li>`).join('');
+    return `<section class="subject ${a.id}"><div class="subject-head"><h2>${a.nombre}</h2><span>${ready} de ${a.temas.length} temas disponibles · ${a.libro}</span></div><ul class="topics">${items}</ul></section>`;
+  }).join('');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filtro=b.dataset.f;try{localStorage.setItem('jaime-indice-filtro',filtro);}catch(err){}render();});
+render();
+</script>
+
+</html>
